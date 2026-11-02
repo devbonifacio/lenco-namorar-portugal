@@ -16,5 +16,29 @@ namespace LencoDosNamorados
         {
             InitializeComponent();
         }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnComecar_Click(object sender, EventArgs e)
+        {
+            // Cria a próxima tela
+            FormIdioma telaIdioma = new FormIdioma();
+
+            // Mostra a nova tela
+            telaIdioma.Show();
+
+            // Esconde a tela atual
+            this.Hide();
+        }
     }
+
 }
+
