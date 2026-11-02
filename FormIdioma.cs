@@ -19,8 +19,18 @@ namespace LencoDosNamorados
 
         private void FormIdioma_FormClosed(object sender, FormClosedEventArgs e)
         {
-            // Fecha o programa inteiro quando essa tela for fechada
-            Application.Exit();
+            // vazio de propósito
+        }
+
+        private void FormIdioma_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnVoltar_Click(object sender, EventArgs e)
+        {
+            // Fecha essa tela e o Form1 reaparece sozinho
+            this.Close();
         }
     }
 }

@@ -29,14 +29,16 @@ namespace LencoDosNamorados
 
         private void btnComecar_Click(object sender, EventArgs e)
         {
-            // Cria a próxima tela
             FormIdioma telaIdioma = new FormIdioma();
-
-            // Mostra a nova tela
-            telaIdioma.Show();
 
             // Esconde a tela atual
             this.Hide();
+
+            // Abre a nova tela e "pausa" aqui até ela fechar
+            telaIdioma.ShowDialog();
+
+            // Quando a tela de idioma fechar, o código continua daqui:
+            this.Show();
         }
     }
 
