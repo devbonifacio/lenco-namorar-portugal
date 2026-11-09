@@ -1,25 +1,22 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace LencoDosNamorados
 {
     public partial class Form1 : Form
     {
+        private FundoAnimado fundo;
+
         public Form1()
         {
             InitializeComponent();
-        }
 
-        private void label1_Click(object sender, EventArgs e)
-        {
-
+            // Cria o fundo animado por código e coloca ele ATRÁS do botão Começar
+            fundo = new FundoAnimado();
+            fundo.Dock = DockStyle.Fill;   // ocupa a janela toda
+            fundo.Titulo = "Bem-vindo ao\nLenço dos Namorados";
+            this.Controls.Add(fundo);
+            fundo.SendToBack();            // manda para trás de tudo
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -29,18 +26,16 @@ namespace LencoDosNamorados
 
         private void btnComecar_Click(object sender, EventArgs e)
         {
-            FormIdioma telaIdioma = new FormIdioma();
+            FormAssistente assistente = new FormAssistente();
 
             // Esconde a tela atual
             this.Hide();
 
-            // Abre a nova tela e "pausa" aqui até ela fechar
-            telaIdioma.ShowDialog();
+            // Abre o assistente (passos 2 a 6) e "pausa" aqui até ele fechar
+            assistente.ShowDialog();
 
-            // Quando a tela de idioma fechar, o código continua daqui:
+            // Quando o assistente fechar, o código continua daqui:
             this.Show();
         }
     }
-
 }
-

@@ -2,15 +2,8 @@
 {
     partial class Form1
     {
-        /// <summary>
-        /// Variável de designer necessária.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Limpar os recursos que estão sendo usados.
-        /// </summary>
-        /// <param name="disposing">true se for necessário descartar os recursos gerenciados; caso contrário, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,34 +15,27 @@
 
         #region Código gerado pelo Windows Form Designer
 
-        /// <summary>
-        /// Método necessário para suporte ao Designer - não modifique 
-        /// o conteúdo deste método com o editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
-            this.lblTitulo = new System.Windows.Forms.Label();
             this.btnComecar = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
-            // lblTitulo
-            // 
-            this.lblTitulo.AutoSize = true;
-            this.lblTitulo.Location = new System.Drawing.Point(279, 31);
-            this.lblTitulo.Name = "lblTitulo";
-            this.lblTitulo.Size = new System.Drawing.Size(232, 16);
-            this.lblTitulo.TabIndex = 0;
-            this.lblTitulo.Text = "Bem-vindo ao Lenço dos Namorados";
-            this.lblTitulo.Click += new System.EventHandler(this.label1_Click);
-            // 
             // btnComecar
             // 
-            this.btnComecar.Location = new System.Drawing.Point(326, 142);
+            this.btnComecar.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnComecar.BackColor = System.Drawing.Color.FromArgb(200, 40, 50);
+            this.btnComecar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnComecar.FlatAppearance.BorderColor = System.Drawing.Color.White;
+            this.btnComecar.FlatAppearance.BorderSize = 2;
+            this.btnComecar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnComecar.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.btnComecar.ForeColor = System.Drawing.Color.White;
+            this.btnComecar.Location = new System.Drawing.Point(300, 340);
             this.btnComecar.Name = "btnComecar";
-            this.btnComecar.Size = new System.Drawing.Size(150, 44);
+            this.btnComecar.Size = new System.Drawing.Size(200, 56);
             this.btnComecar.TabIndex = 1;
             this.btnComecar.Text = "Começar";
-            this.btnComecar.UseVisualStyleBackColor = true;
+            this.btnComecar.UseVisualStyleBackColor = false;
             this.btnComecar.Click += new System.EventHandler(this.btnComecar_Click);
             // 
             // Form1
@@ -58,20 +44,16 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.btnComecar);
-            this.Controls.Add(this.lblTitulo);
             this.Name = "Form1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Lenço dos Namorados";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Label lblTitulo;
         private System.Windows.Forms.Button btnComecar;
     }
 }
-
