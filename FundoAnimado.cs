@@ -27,6 +27,9 @@ namespace LencoDosNamorados
         // Texto grande que aparece por cima do fundo
         public string Titulo { get; set; }
 
+        // Quando usado dentro do FundoVideo, a borda já vem das faixas (então desligamos a daqui)
+        public bool DesenharBordaProprio { get; set; } = true;
+
         public FundoAnimado()
         {
             // Estes estilos evitam o "piscar" ao redesenhar 30 vezes por segundo
@@ -95,6 +98,12 @@ namespace LencoDosNamorados
                 }
                 _imagens.Add(imagem);
             }
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            _timer.Enabled = Visible && !DesignMode;
         }
 
         // Só anima quando está visível (economiza processador quando a janela está escondida)
@@ -171,7 +180,10 @@ namespace LencoDosNamorados
             }
 
             // 5) Borda vermelha do lenço por cima de tudo
-            Estilo.DesenharBorda(g, ClientRectangle);
+            if (DesenharBordaProprio)
+            {
+                Estilo.DesenharBorda(g, ClientRectangle);
+            }
         }
 
         // Desenha a imagem preenchendo o controle todo (sem esticar) com zoom e transparência

@@ -1,27 +1,49 @@
 ﻿using System;
+using System.IO;
 using System.Windows.Forms;
 
 namespace LencoDosNamorados
 {
     public partial class Form1 : Form
     {
-        private FundoAnimado fundo;
+        private FundoVideo fundo;
 
         public Form1()
         {
             InitializeComponent();
 
-            // Cria o fundo animado por código e coloca ele ATRÁS do botão Começar
-            fundo = new FundoAnimado();
-            fundo.Dock = DockStyle.Fill;   // ocupa a janela toda
-            fundo.Titulo = "Bem-vindo ao\nLenço dos Namorados";
+            // Vídeo de fundo (pasta "Video", ao lado do .exe), atrás do botão Começar
+            string caminhoVideo = Path.Combine(Application.StartupPath, "Video", "Video_da_Tela_Inicial.mp4");
+            fundo = new FundoVideo(caminhoVideo);
+            fundo.Dock = DockStyle.Fill;
             this.Controls.Add(fundo);
-            fundo.SendToBack();            // manda para trás de tudo
+            fundo.SendToBack();
+
+            this.KeyPreview = true;                       // o formulário "ouve" as teclas primeiro
+            this.KeyDown += Form1_KeyDown;
+            this.Resize += (s, e) => PosicionarBotao();   // reposiciona quando o tamanho mudar
         }
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            Tela.TelaCheia(this);   // abre em tela cheia
+            PosicionarBotao();
+        }
 
+        // Botão Começar: centralizado, perto da parte de baixo (funciona em qualquer tamanho de tela)
+        private void PosicionarBotao()
+        {
+            btnComecar.Left = (ClientSize.Width - btnComecar.Width) / 2;
+            btnComecar.Top = ClientSize.Height - btnComecar.Height - 70;
+        }
+
+        // ESC fecha o programa (útil para sair da tela cheia)
+        private void Form1_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                this.Close();
+            }
         }
 
         private void btnComecar_Click(object sender, EventArgs e)

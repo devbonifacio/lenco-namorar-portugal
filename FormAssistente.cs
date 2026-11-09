@@ -21,7 +21,34 @@ namespace LencoDosNamorados
             this.ResizeRedraw = true;     // redesenha a borda quando a janela muda de tamanho
             this.Paint += (s, e) => Estilo.DesenharBorda(e.Graphics, this.ClientRectangle);
 
+            // Botões maiores (ficam melhores em tela cheia)
+            btnAnterior.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
+            btnSeguinte.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
+
+            // Tela cheia ao abrir + recalcular as posições sempre que o tamanho mudar
+            this.Load += (s, e) => { Tela.TelaCheia(this); PosicionarControles(); };
+            this.Resize += (s, e) => PosicionarControles();
+
             AtualizarBotoes();
+        }
+
+        // Calcula onde cada controle fica, a partir do tamanho da tela:
+        // abas ocupando o meio, Anterior no canto inferior ESQUERDO e Seguinte no canto inferior DIREITO.
+        private void PosicionarControles()
+        {
+            const int margem = 28;        // distância da borda de festões
+            const int largBotao = 170;
+            const int altBotao = 50;
+            const int espaco = 16;        // espaço entre as abas e os botões
+
+            int baseBotoes = ClientSize.Height - margem - altBotao;
+
+            tabPassos.SetBounds(margem, margem,
+                                ClientSize.Width - 2 * margem,
+                                baseBotoes - espaco - margem);
+
+            btnAnterior.SetBounds(margem, baseBotoes, largBotao, altBotao);
+            btnSeguinte.SetBounds(ClientSize.Width - margem - largBotao, baseBotoes, largBotao, altBotao);
         }
 
         // Muda para a aba pedida (liberando o "cadeado" só durante a troca)

@@ -45,9 +45,6 @@
             // 
             // tabPassos
             // 
-            this.tabPassos.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
             this.tabPassos.Controls.Add(this.tabIdioma);
             this.tabPassos.Controls.Add(this.tabModelo);
             this.tabPassos.Controls.Add(this.tabMensagem);
@@ -207,7 +204,6 @@
             // 
             // btnAnterior  (em baixo à ESQUERDA)
             // 
-            this.btnAnterior.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.btnAnterior.Location = new System.Drawing.Point(24, 376);
             this.btnAnterior.Name = "btnAnterior";
             this.btnAnterior.Size = new System.Drawing.Size(120, 40);
@@ -218,7 +214,6 @@
             // 
             // btnSeguinte  (em baixo à DIREITA)
             // 
-            this.btnSeguinte.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnSeguinte.Location = new System.Drawing.Point(656, 376);
             this.btnSeguinte.Name = "btnSeguinte";
             this.btnSeguinte.Size = new System.Drawing.Size(120, 40);

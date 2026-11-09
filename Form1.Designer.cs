@@ -22,17 +22,16 @@
             // 
             // btnComecar
             // 
-            this.btnComecar.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.btnComecar.BackColor = System.Drawing.Color.FromArgb(200, 40, 50);
             this.btnComecar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnComecar.FlatAppearance.BorderColor = System.Drawing.Color.White;
             this.btnComecar.FlatAppearance.BorderSize = 2;
             this.btnComecar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnComecar.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.btnComecar.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.btnComecar.ForeColor = System.Drawing.Color.White;
             this.btnComecar.Location = new System.Drawing.Point(300, 340);
             this.btnComecar.Name = "btnComecar";
-            this.btnComecar.Size = new System.Drawing.Size(200, 56);
+            this.btnComecar.Size = new System.Drawing.Size(260, 70);
             this.btnComecar.TabIndex = 1;
             this.btnComecar.Text = "Começar";
             this.btnComecar.UseVisualStyleBackColor = false;
