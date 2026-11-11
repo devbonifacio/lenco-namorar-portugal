@@ -63,7 +63,7 @@
             this.tabIdioma.Location = new System.Drawing.Point(4, 25);
             this.tabIdioma.Name = "tabIdioma";
             this.tabIdioma.Padding = new System.Windows.Forms.Padding(3);
-            this.tabIdioma.Size = new System.Drawing.Size(768, 347);
+            this.tabIdioma.Size = new System.Drawing.Size(744, 307);
             this.tabIdioma.TabIndex = 0;
             this.tabIdioma.Text = "2 · Idioma";
             this.tabIdioma.UseVisualStyleBackColor = true;
@@ -73,7 +73,7 @@
             this.lblIdioma.AutoSize = true;
             this.lblIdioma.Location = new System.Drawing.Point(20, 20);
             this.lblIdioma.Name = "lblIdioma";
-            this.lblIdioma.Size = new System.Drawing.Size(150, 16);
+            this.lblIdioma.Size = new System.Drawing.Size(170, 16);
             this.lblIdioma.TabIndex = 0;
             this.lblIdioma.Text = "Passo 2: Escolher o idioma";
             // 
@@ -83,7 +83,7 @@
             this.tabModelo.Location = new System.Drawing.Point(4, 25);
             this.tabModelo.Name = "tabModelo";
             this.tabModelo.Padding = new System.Windows.Forms.Padding(3);
-            this.tabModelo.Size = new System.Drawing.Size(768, 347);
+            this.tabModelo.Size = new System.Drawing.Size(744, 307);
             this.tabModelo.TabIndex = 1;
             this.tabModelo.Text = "3 · Modelo";
             this.tabModelo.UseVisualStyleBackColor = true;
@@ -93,7 +93,7 @@
             this.lblModelo.AutoSize = true;
             this.lblModelo.Location = new System.Drawing.Point(20, 20);
             this.lblModelo.Name = "lblModelo";
-            this.lblModelo.Size = new System.Drawing.Size(150, 16);
+            this.lblModelo.Size = new System.Drawing.Size(162, 16);
             this.lblModelo.TabIndex = 0;
             this.lblModelo.Text = "Passo 3: Escolher o lenço";
             // 
@@ -108,7 +108,7 @@
             this.tabMensagem.Location = new System.Drawing.Point(4, 25);
             this.tabMensagem.Name = "tabMensagem";
             this.tabMensagem.Padding = new System.Windows.Forms.Padding(3);
-            this.tabMensagem.Size = new System.Drawing.Size(768, 347);
+            this.tabMensagem.Size = new System.Drawing.Size(744, 307);
             this.tabMensagem.TabIndex = 2;
             this.tabMensagem.Text = "4 · Mensagem";
             this.tabMensagem.UseVisualStyleBackColor = true;
@@ -118,7 +118,7 @@
             this.lblPara.AutoSize = true;
             this.lblPara.Location = new System.Drawing.Point(20, 20);
             this.lblPara.Name = "lblPara";
-            this.lblPara.Size = new System.Drawing.Size(34, 16);
+            this.lblPara.Size = new System.Drawing.Size(39, 16);
             this.lblPara.TabIndex = 0;
             this.lblPara.Text = "Para:";
             // 
@@ -134,7 +134,7 @@
             this.lblDe.AutoSize = true;
             this.lblDe.Location = new System.Drawing.Point(20, 60);
             this.lblDe.Name = "lblDe";
-            this.lblDe.Size = new System.Drawing.Size(24, 16);
+            this.lblDe.Size = new System.Drawing.Size(28, 16);
             this.lblDe.TabIndex = 2;
             this.lblDe.Text = "De:";
             // 
@@ -150,7 +150,7 @@
             this.lblTexto.AutoSize = true;
             this.lblTexto.Location = new System.Drawing.Point(20, 100);
             this.lblTexto.Name = "lblTexto";
-            this.lblTexto.Size = new System.Drawing.Size(66, 16);
+            this.lblTexto.Size = new System.Drawing.Size(78, 16);
             this.lblTexto.TabIndex = 4;
             this.lblTexto.Text = "Mensagem:";
             // 
@@ -168,7 +168,7 @@
             this.tabPrevisualizacao.Location = new System.Drawing.Point(4, 25);
             this.tabPrevisualizacao.Name = "tabPrevisualizacao";
             this.tabPrevisualizacao.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPrevisualizacao.Size = new System.Drawing.Size(768, 347);
+            this.tabPrevisualizacao.Size = new System.Drawing.Size(744, 307);
             this.tabPrevisualizacao.TabIndex = 3;
             this.tabPrevisualizacao.Text = "5 · Pré-visualização";
             this.tabPrevisualizacao.UseVisualStyleBackColor = true;
@@ -178,7 +178,7 @@
             this.lblPrevisualizacao.AutoSize = true;
             this.lblPrevisualizacao.Location = new System.Drawing.Point(20, 20);
             this.lblPrevisualizacao.Name = "lblPrevisualizacao";
-            this.lblPrevisualizacao.Size = new System.Drawing.Size(150, 16);
+            this.lblPrevisualizacao.Size = new System.Drawing.Size(134, 16);
             this.lblPrevisualizacao.TabIndex = 0;
             this.lblPrevisualizacao.Text = "Passo 5: Ver o postal";
             // 
@@ -188,7 +188,7 @@
             this.tabExportar.Location = new System.Drawing.Point(4, 25);
             this.tabExportar.Name = "tabExportar";
             this.tabExportar.Padding = new System.Windows.Forms.Padding(3);
-            this.tabExportar.Size = new System.Drawing.Size(768, 347);
+            this.tabExportar.Size = new System.Drawing.Size(744, 307);
             this.tabExportar.TabIndex = 4;
             this.tabExportar.Text = "6 · Exportar";
             this.tabExportar.UseVisualStyleBackColor = true;
@@ -198,11 +198,11 @@
             this.lblExportar.AutoSize = true;
             this.lblExportar.Location = new System.Drawing.Point(20, 20);
             this.lblExportar.Name = "lblExportar";
-            this.lblExportar.Size = new System.Drawing.Size(150, 16);
+            this.lblExportar.Size = new System.Drawing.Size(194, 16);
             this.lblExportar.TabIndex = 0;
             this.lblExportar.Text = "Passo 6: Guardar imagem/PDF";
             // 
-            // btnAnterior  (em baixo à ESQUERDA)
+            // btnAnterior
             // 
             this.btnAnterior.Location = new System.Drawing.Point(24, 376);
             this.btnAnterior.Name = "btnAnterior";
@@ -212,7 +212,7 @@
             this.btnAnterior.UseVisualStyleBackColor = true;
             this.btnAnterior.Click += new System.EventHandler(this.btnAnterior_Click);
             // 
-            // btnSeguinte  (em baixo à DIREITA)
+            // btnSeguinte
             // 
             this.btnSeguinte.Location = new System.Drawing.Point(656, 376);
             this.btnSeguinte.Name = "btnSeguinte";

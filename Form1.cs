@@ -30,11 +30,11 @@ namespace LencoDosNamorados
             PosicionarBotao();
         }
 
-        // Botão Começar: centralizado, perto da parte de baixo (funciona em qualquer tamanho de tela)
+        // Botão Começar no canto inferior direito, para não tapar os textos do vídeo
         private void PosicionarBotao()
         {
-            btnComecar.Left = (ClientSize.Width - btnComecar.Width) / 2;
-            btnComecar.Top = ClientSize.Height - btnComecar.Height - 70;
+            btnComecar.Left = ClientSize.Width - btnComecar.Width - 60;
+            btnComecar.Top = ClientSize.Height - btnComecar.Height - 50;
         }
 
         // ESC fecha o programa (útil para sair da tela cheia)
