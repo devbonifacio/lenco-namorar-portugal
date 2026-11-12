@@ -1,4 +1,4 @@
-﻿namespace LencoDosNamorados
+namespace LencoDosNamorados
 {
     partial class FormAssistente
     {
@@ -253,7 +253,6 @@
             this.Name = "FormAssistente";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Lenço dos Namorados - Criar postal";
-            this.Load += new System.EventHandler(this.FormAssistente_Load);
             this.tabPassos.ResumeLayout(false);
             this.tabIdioma.ResumeLayout(false);
             this.tabIdioma.PerformLayout();
