@@ -168,6 +168,12 @@ namespace LencoDosNamorados
             _mudandoPorBotao = false;
 
             AtualizarBotoes();
+
+            // Devolve o foco à navegação depois de mudar de página
+            BeginInvoke(new Action(() =>
+            {
+                tabPassos.Focus();
+            }));
         }
 
         // No último passo a seta direita some: exportar vai ter um botão próprio dentro da aba Exportar
@@ -205,6 +211,11 @@ namespace LencoDosNamorados
             {
                 e.Cancel = true;
             }
+        }
+
+        private void FormAssistente_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

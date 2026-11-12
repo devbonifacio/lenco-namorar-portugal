@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.IO;
 using System.Windows.Forms;
 
@@ -7,37 +8,62 @@ namespace LencoDosNamorados
     public partial class Form1 : Form
     {
         private FundoVideo fundo;
+        private bool assistenteAberto = false;
 
         public Form1()
         {
             InitializeComponent();
 
-            // Vídeo de fundo (pasta "Video", ao lado do .exe), atrás do botão Começar
-            string caminhoVideo = Path.Combine(Application.StartupPath, "Video", "Video_da_Tela_Inicial.mp4");
+            // Caminho do vídeo
+            string caminhoVideo = Path.Combine(
+                Application.StartupPath,
+                "Video",
+                "Video_da_Tela_Inicial.mp4"
+            );
+
+            // Criar fundo de vídeo
             fundo = new FundoVideo(caminhoVideo);
             fundo.Dock = DockStyle.Fill;
+
             this.Controls.Add(fundo);
             fundo.SendToBack();
 
-            this.KeyPreview = true;                       // o formulário "ouve" as teclas primeiro
+            // Detetar toque em qualquer parte do fundo
+            fundo.ToqueNoFundo += (s, e) =>
+            {
+                AbrirAssistente();
+            };
+
+            // Esconder botão Começar
+            btnComecar.Visible = false;
+
+            // Configurar teclas
+            this.KeyPreview = true;
             this.KeyDown += Form1_KeyDown;
-            this.Resize += (s, e) => PosicionarBotao();   // reposiciona quando o tamanho mudar
+
+            // Ajustar quando a janela mudar de tamanho
+            this.Resize += (s, e) => PosicionarBotao();
         }
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            Tela.TelaCheia(this);   // abre em tela cheia
+            // Abrir em ecrã inteiro
+            Tela.TelaCheia(this);
+
             PosicionarBotao();
         }
 
-        // Botão Começar no canto inferior direito, para não tapar os textos do vídeo
+        // Posicionamento do botão (mantido por segurança)
         private void PosicionarBotao()
         {
-            btnComecar.Left = ClientSize.Width - btnComecar.Width - 60;
-            btnComecar.Top = ClientSize.Height - btnComecar.Height - 50;
+            btnComecar.Left =
+                ClientSize.Width - btnComecar.Width - 60;
+
+            btnComecar.Top =
+                ClientSize.Height - btnComecar.Height - 50;
         }
 
-        // ESC fecha o programa (útil para sair da tela cheia)
+        // ESC fecha o programa
         private void Form1_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)
@@ -46,18 +72,29 @@ namespace LencoDosNamorados
             }
         }
 
-        private void btnComecar_Click(object sender, EventArgs e)
+        // Abrir o formulário do assistente
+        private void AbrirAssistente()
         {
+            if (assistenteAberto)
+                return;
+
+            assistenteAberto = true;
+
             FormAssistente assistente = new FormAssistente();
 
-            // Esconde a tela atual
             this.Hide();
 
-            // Abre o assistente (passos 2 a 6) e "pausa" aqui até ele fechar
             assistente.ShowDialog();
 
-            // Quando o assistente fechar, o código continua daqui:
             this.Show();
+
+            assistenteAberto = false;
+        }
+
+        // Evento antigo do botão
+        private void btnComecar_Click(object sender, EventArgs e)
+        {
+            AbrirAssistente();
         }
     }
 }
