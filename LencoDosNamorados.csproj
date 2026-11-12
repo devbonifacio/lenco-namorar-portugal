@@ -52,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Estilo.cs" />
+    <Compile Include="Idioma.cs" />
     <Compile Include="Tela.cs" />
     <Compile Include="FundoVideo.cs">
       <SubType>Component</SubType>
