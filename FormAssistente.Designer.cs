@@ -29,6 +29,8 @@ namespace LencoDosNamorados
             this.txtDe = new System.Windows.Forms.TextBox();
             this.lblTexto = new System.Windows.Forms.Label();
             this.txtTexto = new System.Windows.Forms.TextBox();
+            this.tabAssinatura = new System.Windows.Forms.TabPage();
+            this.lblAssinatura = new System.Windows.Forms.Label();
             this.tabPrevisualizacao = new System.Windows.Forms.TabPage();
             this.lblPrevisualizacao = new System.Windows.Forms.Label();
             this.tabExportar = new System.Windows.Forms.TabPage();
@@ -39,6 +41,7 @@ namespace LencoDosNamorados
             this.tabIdioma.SuspendLayout();
             this.tabModelo.SuspendLayout();
             this.tabMensagem.SuspendLayout();
+            this.tabAssinatura.SuspendLayout();
             this.tabPrevisualizacao.SuspendLayout();
             this.tabExportar.SuspendLayout();
             this.SuspendLayout();
@@ -48,6 +51,7 @@ namespace LencoDosNamorados
             this.tabPassos.Controls.Add(this.tabIdioma);
             this.tabPassos.Controls.Add(this.tabModelo);
             this.tabPassos.Controls.Add(this.tabMensagem);
+            this.tabPassos.Controls.Add(this.tabAssinatura);
             this.tabPassos.Controls.Add(this.tabPrevisualizacao);
             this.tabPassos.Controls.Add(this.tabExportar);
             this.tabPassos.Location = new System.Drawing.Point(18, 20);
@@ -69,6 +73,7 @@ namespace LencoDosNamorados
             this.tabIdioma.TabIndex = 0;
             this.tabIdioma.Text = "2 · Idioma";
             this.tabIdioma.UseVisualStyleBackColor = true;
+            this.tabIdioma.Click += new System.EventHandler(this.tabIdioma_Click);
             // 
             // lblIdioma
             // 
@@ -174,6 +179,28 @@ namespace LencoDosNamorados
             this.txtTexto.Size = new System.Drawing.Size(376, 98);
             this.txtTexto.TabIndex = 5;
             // 
+            // tabAssinatura
+            // 
+            this.tabAssinatura.Controls.Add(this.lblAssinatura);
+            this.tabAssinatura.Location = new System.Drawing.Point(4, 22);
+            this.tabAssinatura.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabAssinatura.Name = "tabAssinatura";
+            this.tabAssinatura.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabAssinatura.Size = new System.Drawing.Size(556, 247);
+            this.tabAssinatura.TabIndex = 5;
+            this.tabAssinatura.Text = "4 · Assinatura";
+            this.tabAssinatura.UseVisualStyleBackColor = true;
+            // 
+            // lblAssinatura
+            // 
+            this.lblAssinatura.AutoSize = true;
+            this.lblAssinatura.Location = new System.Drawing.Point(15, 16);
+            this.lblAssinatura.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblAssinatura.Name = "lblAssinatura";
+            this.lblAssinatura.Size = new System.Drawing.Size(130, 13);
+            this.lblAssinatura.TabIndex = 0;
+            this.lblAssinatura.Text = "Passo 4: Assinatura";
+            // 
             // tabPrevisualizacao
             // 
             this.tabPrevisualizacao.Controls.Add(this.lblPrevisualizacao);
@@ -260,6 +287,8 @@ namespace LencoDosNamorados
             this.tabModelo.PerformLayout();
             this.tabMensagem.ResumeLayout(false);
             this.tabMensagem.PerformLayout();
+            this.tabAssinatura.ResumeLayout(false);
+            this.tabAssinatura.PerformLayout();
             this.tabPrevisualizacao.ResumeLayout(false);
             this.tabPrevisualizacao.PerformLayout();
             this.tabExportar.ResumeLayout(false);
@@ -282,6 +311,8 @@ namespace LencoDosNamorados
         private System.Windows.Forms.TextBox txtDe;
         private System.Windows.Forms.Label lblTexto;
         private System.Windows.Forms.TextBox txtTexto;
+        private System.Windows.Forms.TabPage tabAssinatura;
+        private System.Windows.Forms.Label lblAssinatura;
         private System.Windows.Forms.TabPage tabPrevisualizacao;
         private System.Windows.Forms.Label lblPrevisualizacao;
         private System.Windows.Forms.TabPage tabExportar;

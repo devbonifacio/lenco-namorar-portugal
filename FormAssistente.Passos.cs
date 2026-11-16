@@ -1,0 +1,565 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace LencoDosNamorados
+{
+    // Esta é a SEGUNDA parte do FormAssistente ("partial class").
+    // Aqui ficam os passos novos: Modelo, Assinatura, miniatura do lenço,
+    // e pré-visualização. O resto continua no FormAssistente.cs.
+    public partial class FormAssistente
+    {
+        // Números das abas (a ordem é a do TabControl)
+        private const int PASSO_IDIOMA = 0;
+        private const int PASSO_MODELO = 1;
+        private const int PASSO_MENSAGEM = 2;
+        private const int PASSO_ASSINATURA = 3;
+        private const int PASSO_PREVISUALIZACAO = 4;
+        private const int PASSO_EXPORTAR = 5;
+
+        // Todas as escolhas do visitante
+        private readonly Postal _postal = new Postal();
+
+        // Passo 1: fica true quando o visitante toca numa bandeira
+        private bool _idiomaTocado = false;
+
+        // Miniatura fixa no canto superior direito
+        private MiniaturaLenco _miniatura;
+
+        // Passo 2: os 4 cartões dos modelos
+        private CartaoToque[] _cartoesModelo;
+
+        // Passo 4: assinatura
+        private Button _btnTeclado, _btnDedo, _btnReta, _btnInclinada, _btnLimpar, _btnConcluir;
+        private Label _lblNome, _lblAviso;
+        private TecladoVirtual _teclado;
+        private AreaDesenho _areaDesenho;
+        private bool _modoDedo = false;     // false = teclado, true = dedo
+        private bool _inclinada = false;    // false = reta, true = inclinada
+
+        // Passos 5 e 6: lenço grande
+        private MiniaturaLenco _lencoPrevisualizacao, _lencoExportar;
+
+        // ============================================================
+        //  CRIAR TUDO (chamado uma vez, no construtor)
+        // ============================================================
+        private void CriarPassosNovos()
+        {
+            EsconderAbas();
+            CriarMiniatura();
+            CriarPassoModelo();
+            CriarPassoAssinatura();
+            CriarPassoFinal();
+            CentrarPassoIdioma();
+
+            // Passo 3: a frase escrita vai para o Postal e aparece logo na miniatura
+            txtTexto.TextChanged += (s, e) =>
+            {
+                _postal.Frase = txtTexto.Text;
+                RedesenharLencos();
+            };
+        }
+
+        // ------------------------------------------------------------
+        //  Esconde a fila de abas (Idioma, Modelo, Mensagem, ...) no topo.
+        //  As abas CONTINUAM a existir: só deixam de se ver.
+        //  Mudar de passo continua a ser com IrParaPasso(indice).
+        // ------------------------------------------------------------
+        private void EsconderAbas()
+        {
+            tabPassos.Appearance = TabAppearance.FlatButtons; // abas como "botões" planos
+            tabPassos.SizeMode = TabSizeMode.Fixed;           // todas do mesmo tamanho...
+            tabPassos.ItemSize = new Size(0, 1);              // ...com 1 píxel de altura (invisíveis)
+        }
+
+        // ------------------------------------------------------------
+        //  Botão grande, bom para o dedo
+        // ------------------------------------------------------------
+        private Button CriarBotaoGrande()
+        {
+            Button botao = new Button();
+            botao.FlatStyle = FlatStyle.Flat;
+            botao.FlatAppearance.BorderColor = Estilo.Vermelho;
+            botao.FlatAppearance.BorderSize = 2;
+            botao.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            botao.Cursor = Cursors.Hand;
+            botao.TabStop = false;
+            MarcarBotao(botao, false);
+            return botao;
+        }
+
+        // Pinta o botão como escolhido (vermelho) ou não (branco), igual às bandeiras
+        private void MarcarBotao(Button botao, bool escolhido)
+        {
+            botao.BackColor = escolhido ? Estilo.Vermelho : Color.White;
+            botao.ForeColor = escolhido ? Color.White : Estilo.Vermelho;
+            botao.FlatAppearance.BorderSize = escolhido ? 4 : 2;
+            botao.FlatAppearance.MouseOverBackColor = escolhido ? Estilo.Vermelho : _corHover;
+        }
+
+        // Título de cada passo (mesmo aspeto do título do Idioma)
+        private void PrepararTitulo(Label titulo)
+        {
+            titulo.AutoSize = false;
+            titulo.TextAlign = ContentAlignment.MiddleCenter;
+            titulo.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            titulo.ForeColor = Estilo.Vermelho;
+        }
+
+        // ============================================================
+        //  CENTRAR: a área útil de cada aba
+        // ============================================================
+
+        // Tamanho da miniatura do canto (acompanha o tamanho do ecrã)
+        private int TamanhoMiniatura()
+        {
+            return Math.Max(120, Math.Min(220, ClientSize.Height / 5));
+        }
+
+        // Devolve a área onde o conteúdo da aba pode ficar.
+        // Se a miniatura aparece nesta aba, deixamos a mesma margem
+        // dos DOIS lados, para o conteúdo continuar centrado.
+        private Rectangle AreaUtil(TabPage aba, bool temMiniatura)
+        {
+            int lateral = temMiniatura ? TamanhoMiniatura() + 20 : 20;
+            Rectangle r = aba.ClientRectangle;
+            return new Rectangle(r.X + lateral, r.Y + 12,
+                                 Math.Max(50, r.Width - 2 * lateral),
+                                 Math.Max(50, r.Height - 24));
+        }
+
+        // ============================================================
+        //  PASSO 1: só centrar na vertical a grelha de bandeiras que já existe
+        // ============================================================
+        private void CentrarPassoIdioma()
+        {
+            // O painel com as bandeiras foi criado em CriarBotoesIdioma()
+            foreach (Control c in tabIdioma.Controls)
+            {
+                Panel painel = c as Panel;
+                if (painel == null || painel.Controls.Count == 0) continue;
+
+                Control grelha = painel.Controls[0];
+                painel.Resize += (s, e) =>
+                {
+                    // espaço por cima = metade do que sobra
+                    int sobra = painel.ClientSize.Height - grelha.Height;
+                    painel.Padding = new Padding(0, Math.Max(0, sobra / 2), 0, 0);
+                };
+            }
+        }
+
+        // ============================================================
+        //  MINIATURA FIXA (canto superior direito)
+        // ============================================================
+        private void CriarMiniatura()
+        {
+            _miniatura = new MiniaturaLenco();
+            _miniatura.Postal = _postal;
+            _miniatura.Visible = false;
+            this.Controls.Add(_miniatura);
+            _miniatura.BringToFront();   // fica por cima das abas
+        }
+
+        // Põe a miniatura no canto superior direito da zona das abas
+        private void PosicionarMiniatura()
+        {
+            if (_miniatura == null) return;
+
+            int tam = TamanhoMiniatura();
+            _miniatura.SetBounds(tabPassos.Right - tam - 8, tabPassos.Top + 2, tam, tam);
+            _miniatura.BringToFront();
+        }
+
+        // Mostra a miniatura só DEPOIS do passo Modelo (e se já há modelo escolhido)
+        private void AtualizarMiniatura()
+        {
+            if (_miniatura == null) return;
+
+            _miniatura.Visible = _postal.ModeloEscolhido && tabPassos.SelectedIndex > PASSO_MODELO;
+            PosicionarPassosNovos();
+            _miniatura.Invalidate();
+        }
+
+        // Recalcula as posições de todos os passos novos
+        // (chamado quando a janela muda de tamanho e quando se muda de passo)
+        private void PosicionarPassosNovos()
+        {
+            PosicionarMiniatura();
+            PosicionarPassoModelo();
+            PosicionarPassoAssinatura();
+            PosicionarPassoPrevisualizacao();
+            PosicionarPassoExportar();
+        }
+
+        // Volta a desenhar todos os lenços (miniatura e versões grandes)
+        private void RedesenharLencos()
+        {
+            if (_miniatura != null) _miniatura.Invalidate();
+            if (_lencoPrevisualizacao != null) _lencoPrevisualizacao.Invalidate();
+            if (_lencoExportar != null) _lencoExportar.Invalidate();
+        }
+
+        // ============================================================
+        //  PASSO 2: MODELO (4 miniaturas grandes, tocar = escolher e avançar)
+        // ============================================================
+        private void CriarPassoModelo()
+        {
+            PrepararTitulo(lblModelo);
+            _cartoesModelo = new CartaoToque[4];
+
+            for (int i = 0; i < 4; i++)
+            {
+                // Postal "de exemplo" só para desenhar este modelo
+                Postal exemplo = new Postal();
+                exemplo.Formato = (i >= 2) ? FormatoLenco.Losango : FormatoLenco.Quadrado;
+                exemplo.Figura = (i % 2 == 1) ? PosicaoFigura.Baixo : PosicaoFigura.Cima;
+
+                CartaoToque cartao = new CartaoToque();
+                cartao.Tag = i;   // 0 a 3 (o mesmo número que Postal.Modelo)
+                cartao.Desenho = (g, area) => DesenhoLenco.Desenhar(g, area, exemplo);
+                cartao.Click += CartaoModelo_Click;
+
+                tabModelo.Controls.Add(cartao);
+                _cartoesModelo[i] = cartao;
+            }
+
+            tabModelo.Resize += (s, e) => PosicionarPassoModelo();
+        }
+
+        // Grelha 2x2 de cartões quadrados, centrada na aba
+        private void PosicionarPassoModelo()
+        {
+            if (_cartoesModelo == null) return;
+
+            Rectangle area = AreaUtil(tabModelo, false);
+            const int altTitulo = 56;
+            const int espaco = 24;
+
+            // o maior cartão quadrado que cabe 2 vezes na largura e na altura
+            int lado = Math.Min((area.Width - espaco) / 2, (area.Height - altTitulo - espaco) / 2);
+            lado = Math.Max(80, lado);
+
+            int largBloco = 2 * lado + espaco;
+            int altBloco = altTitulo + 2 * lado + espaco;
+            int x0 = area.X + (area.Width - largBloco) / 2;
+            int y0 = area.Y + Math.Max(0, (area.Height - altBloco) / 2);
+
+            lblModelo.SetBounds(area.X, y0, area.Width, altTitulo);
+
+            for (int i = 0; i < 4; i++)
+            {
+                int coluna = i % 2;   // 0 = Figura em cima, 1 = Figura em baixo
+                int linha = i / 2;    // 0 = Quadrado, 1 = Losango
+                _cartoesModelo[i].SetBounds(x0 + coluna * (lado + espaco),
+                                            y0 + altTitulo + linha * (lado + espaco),
+                                            lado, lado);
+            }
+        }
+
+        // Corre quando se toca num dos 4 modelos
+        private void CartaoModelo_Click(object sender, EventArgs e)
+        {
+            int modelo = (int)((CartaoToque)sender).Tag;
+
+            // Guarda a escolha no Postal
+            _postal.Formato = (modelo >= 2) ? FormatoLenco.Losango : FormatoLenco.Quadrado;
+            _postal.Figura = (modelo % 2 == 1) ? PosicaoFigura.Baixo : PosicaoFigura.Cima;
+            _postal.ModeloEscolhido = true;
+
+            // Destaca o escolhido (útil se o visitante voltar atrás)
+            for (int i = 0; i < _cartoesModelo.Length; i++)
+                _cartoesModelo[i].Selecionado = i == modelo;
+
+            RedesenharLencos();
+
+            // Avança sozinho para o passo seguinte
+            IrParaPasso(PASSO_MENSAGEM);
+        }
+
+        // ============================================================
+        //  PASSO 4: ASSINATURA
+        // ============================================================
+        private void CriarPassoAssinatura()
+        {
+            PrepararTitulo(lblAssinatura);
+
+            // a) Escolher COMO escrever
+            _btnTeclado = CriarBotaoGrande();
+            _btnDedo = CriarBotaoGrande();
+            _btnTeclado.Click += (s, e) => MudarModoAssinatura(false);
+            _btnDedo.Click += (s, e) => MudarModoAssinatura(true);
+
+            // b) Onde aparece o nome escrito no teclado
+            _lblNome = new Label();
+            _lblNome.AutoSize = false;
+            _lblNome.BackColor = Color.White;
+            _lblNome.BorderStyle = BorderStyle.FixedSingle;
+            _lblNome.ForeColor = Estilo.Vermelho;
+            _lblNome.TextAlign = ContentAlignment.MiddleCenter;
+            _lblNome.Font = new Font(DesenhoLenco.FamiliaAssinatura(), 24F);
+            _lblNome.Text = "|";
+
+            // c) Teclado virtual
+            _teclado = new TecladoVirtual();
+            _teclado.TextoAlterado += (s, e) =>
+            {
+                _lblNome.Text = _teclado.Texto + "|";   // "|" = cursor
+                _lblAviso.Visible = false;
+            };
+
+            // d) Área para escrever com o dedo
+            _areaDesenho = new AreaDesenho();
+            _areaDesenho.Alterado += (s, e) => _lblAviso.Visible = false;
+
+            // e) Orientação: reta ou inclinada
+            _btnReta = CriarBotaoGrande();
+            _btnInclinada = CriarBotaoGrande();
+            _btnReta.Click += (s, e) => MudarOrientacao(false);
+            _btnInclinada.Click += (s, e) => MudarOrientacao(true);
+
+            // f) Limpar e Concluir
+            _btnLimpar = CriarBotaoGrande();
+            _btnLimpar.Click += (s, e) =>
+            {
+                if (_modoDedo) _areaDesenho.Limpar();
+                else _teclado.Limpar();
+            };
+
+            _btnConcluir = CriarBotaoGrande();
+            _btnConcluir.Click += BtnConcluir_Click;
+            MarcarBotao(_btnConcluir, true);   // botão principal: sempre vermelho
+
+            // g) Aviso quando se carrega em Concluir sem nome
+            _lblAviso = new Label();
+            _lblAviso.AutoSize = false;
+            _lblAviso.TextAlign = ContentAlignment.MiddleCenter;
+            _lblAviso.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            _lblAviso.ForeColor = Estilo.Vermelho;
+            _lblAviso.BackColor = Color.Transparent;
+            _lblAviso.Visible = false;
+
+            tabAssinatura.Controls.AddRange(new Control[]
+            {
+                _btnTeclado, _btnDedo, _lblNome, _teclado, _areaDesenho,
+                _btnReta, _btnInclinada, _btnLimpar, _btnConcluir, _lblAviso
+            });
+
+            tabAssinatura.Resize += (s, e) => PosicionarPassoAssinatura();
+
+            // Começa com o teclado e a assinatura reta
+            MudarModoAssinatura(false);
+            MudarOrientacao(false);
+        }
+
+        // Organização do passo 4, de cima para baixo:
+        //   título
+        //   [ Teclado ] [ Dedo ]
+        //   zona de escrita (nome + teclado  OU  área de desenho)
+        //   aviso
+        //   [ Reta ] [ Inclinada ]   [ Limpar ] [ Concluir ]
+        private void PosicionarPassoAssinatura()
+        {
+            if (_teclado == null) return;
+
+            Rectangle area = AreaUtil(tabAssinatura, true);
+            int largura = Math.Min(area.Width, 1100);
+            int x = area.X + (area.Width - largura) / 2;
+
+            const int altTitulo = 50;
+            const int altBotao = 72;
+            const int altAviso = 32;
+            const int espaco = 12;
+
+            // a zona de escrita fica com o espaço que sobra
+            int altEscrita = area.Height - altTitulo - 2 * altBotao - altAviso - 4 * espaco;
+            altEscrita = Math.Max(160, altEscrita);
+
+            int altTotal = altTitulo + 2 * altBotao + altAviso + altEscrita + 4 * espaco;
+            int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
+
+            // título
+            lblAssinatura.SetBounds(x, y, largura, altTitulo);
+            y += altTitulo + espaco;
+
+            // modo: teclado / dedo (metade da largura cada)
+            int meia = (largura - espaco) / 2;
+            _btnTeclado.SetBounds(x, y, meia, altBotao);
+            _btnDedo.SetBounds(x + meia + espaco, y, meia, altBotao);
+            y += altBotao + espaco;
+
+            // zona de escrita
+            int altNome = Math.Max(56, altEscrita / 6);
+            _lblNome.SetBounds(x, y, largura, altNome);
+            _teclado.SetBounds(x, y + altNome + espaco, largura, altEscrita - altNome - espaco);
+            _areaDesenho.SetBounds(x, y, largura, altEscrita);
+            y += altEscrita + espaco;
+
+            // aviso
+            _lblAviso.SetBounds(x, y, largura, altAviso);
+            y += altAviso + espaco;
+
+            // orientação (à esquerda) e Limpar/Concluir (à direita)
+            int quarto = (largura - 3 * espaco) / 4;
+            _btnReta.SetBounds(x, y, quarto, altBotao);
+            _btnInclinada.SetBounds(x + (quarto + espaco), y, quarto, altBotao);
+            _btnLimpar.SetBounds(x + 2 * (quarto + espaco), y, quarto, altBotao);
+            _btnConcluir.SetBounds(x + 3 * (quarto + espaco), y, quarto, altBotao);
+        }
+
+        // Teclado (false) ou dedo (true)
+        private void MudarModoAssinatura(bool comDedo)
+        {
+            _modoDedo = comDedo;
+
+            _lblNome.Visible = !comDedo;
+            _teclado.Visible = !comDedo;
+            _areaDesenho.Visible = comDedo;
+
+            MarcarBotao(_btnTeclado, !comDedo);
+            MarcarBotao(_btnDedo, comDedo);
+            _lblAviso.Visible = false;
+        }
+
+        // Reta (false) ou inclinada (true)
+        private void MudarOrientacao(bool inclinada)
+        {
+            _inclinada = inclinada;
+            MarcarBotao(_btnReta, !inclinada);
+            MarcarBotao(_btnInclinada, inclinada);
+        }
+
+        // Concluir: guarda a assinatura no Postal, atualiza o lenço e avança
+        private void BtnConcluir_Click(object sender, EventArgs e)
+        {
+            bool vazia = _modoDedo ? _areaDesenho.Vazia : _teclado.Texto.Trim().Length == 0;
+            if (vazia)
+            {
+                _lblAviso.Text = Idioma.T("assin_vazia");
+                _lblAviso.Visible = true;
+                return;
+            }
+
+            _postal.AssinaturaComDedo = _modoDedo;
+            _postal.AssinaturaInclinada = _inclinada;
+
+            if (_modoDedo)
+            {
+                _postal.AssinaturaTracos = _areaDesenho.TracosNormalizados();
+                _postal.AssinaturaTexto = "";
+            }
+            else
+            {
+                _postal.AssinaturaTexto = _teclado.Texto.Trim();
+                _postal.AssinaturaTracos.Clear();
+            }
+
+            _postal.AssinaturaFeita = true;
+            RedesenharLencos();
+
+            IrParaPasso(PASSO_PREVISUALIZACAO);
+        }
+
+        // ============================================================
+        //  PASSOS 5 e 6: lenço grande
+        // ============================================================
+        private void CriarPassoFinal()
+        {
+            // --- Pré-visualização: o lenço em grande ---
+            PrepararTitulo(lblPrevisualizacao);
+            _lencoPrevisualizacao = new MiniaturaLenco();
+            _lencoPrevisualizacao.Postal = _postal;
+            _lencoPrevisualizacao.BackColor = Color.Transparent;
+            tabPrevisualizacao.Controls.Add(_lencoPrevisualizacao);
+            tabPrevisualizacao.Resize += (s, e) => PosicionarPassoPrevisualizacao();
+
+            // --- Exportar: o lenço em grande ---
+            PrepararTitulo(lblExportar);
+            _lencoExportar = new MiniaturaLenco();
+            _lencoExportar.Postal = _postal;
+            _lencoExportar.BackColor = Color.Transparent;
+            tabExportar.Controls.Add(_lencoExportar);
+            tabExportar.Resize += (s, e) => PosicionarPassoExportar();
+        }
+
+        private void PosicionarPassoPrevisualizacao()
+        {
+            if (_lencoPrevisualizacao == null) return;
+
+            Rectangle area = AreaUtil(tabPrevisualizacao, true);
+            const int altTitulo = 56;
+
+            int lado = Math.Max(100, Math.Min(area.Width, area.Height - altTitulo));
+            int y = area.Y + Math.Max(0, (area.Height - altTitulo - lado) / 2);
+
+            lblPrevisualizacao.SetBounds(area.X, y, area.Width, altTitulo);
+            _lencoPrevisualizacao.SetBounds(area.X + (area.Width - lado) / 2, y + altTitulo, lado, lado);
+        }
+
+        // Título em cima e o lenço em grande, tudo centrado (igual à pré-visualização)
+        private void PosicionarPassoExportar()
+        {
+            if (_lencoExportar == null) return;
+
+            Rectangle area = AreaUtil(tabExportar, true);
+            const int altTitulo = 56;
+
+            int lado = Math.Max(100, Math.Min(area.Width, area.Height - altTitulo));
+            int y = area.Y + Math.Max(0, (area.Height - altTitulo - lado) / 2);
+
+            lblExportar.SetBounds(area.X, y, area.Width, altTitulo);
+            _lencoExportar.SetBounds(area.X + (area.Width - lado) / 2, y + altTitulo, lado, lado);
+        }
+
+        // ============================================================
+        //  NAVEGAÇÃO: cada passo está concluído?
+        // ============================================================
+
+        // A seta direita só aparece quando o passo atual já está feito.
+        // (Nos passos 1 e 2 o avanço é automático ao tocar; a seta serve
+        //  para quem voltou atrás e quer seguir sem mudar a escolha.)
+        private bool PassoConcluido(int passo)
+        {
+            switch (passo)
+            {
+                case PASSO_IDIOMA: return _idiomaTocado;
+                case PASSO_MODELO: return _postal.ModeloEscolhido;
+                case PASSO_MENSAGEM: return true;   // passo 3 ainda com o formulário antigo
+                case PASSO_ASSINATURA: return _postal.AssinaturaFeita;
+                case PASSO_PREVISUALIZACAO: return true;
+                default: return false;              // Exportar é o último
+            }
+        }
+
+        // ============================================================
+        //  TRADUÇÕES dos textos novos (chamado pelo AplicarIdioma)
+        // ============================================================
+        private void AplicarIdiomaPassos()
+        {
+            if (_cartoesModelo == null) return;   // ainda não foi tudo criado
+
+            _postal.Idioma = Idioma.Atual;
+
+            tabAssinatura.Text = Idioma.T("aba_assinatura");
+            lblAssinatura.Text = Idioma.T("lbl_assinatura");
+
+            // Legendas dos 4 modelos: formato + posição da figura
+            for (int i = 0; i < _cartoesModelo.Length; i++)
+            {
+                string formato = Idioma.T(i >= 2 ? "formato_losango" : "formato_quadrado");
+                string figura = Idioma.T(i % 2 == 1 ? "figura_baixo" : "figura_cima");
+                _cartoesModelo[i].Legenda = formato + "\n" + figura;
+            }
+
+            _btnTeclado.Text = Idioma.T("assin_teclado");
+            _btnDedo.Text = Idioma.T("assin_dedo");
+            _btnReta.Text = Idioma.T("assin_reta");
+            _btnInclinada.Text = Idioma.T("assin_inclinada");
+            _btnLimpar.Text = Idioma.T("btn_limpar");
+            _btnConcluir.Text = Idioma.T("btn_concluir");
+            _areaDesenho.Dica = Idioma.T("assin_dica_dedo");
+            _teclado.AtualizarTextos(Idioma.T("tecla_espaco"), Idioma.T("tecla_apagar"));
+            if (_lblAviso.Visible) _lblAviso.Text = Idioma.T("assin_vazia");
+        }
+    }
+}

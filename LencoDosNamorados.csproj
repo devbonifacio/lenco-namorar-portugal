@@ -52,6 +52,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Estilo.cs" />
+    <Compile Include="Postal.cs" />
+    <Compile Include="DesenhoLenco.cs" />
+    <Compile Include="ControlosToque.cs" />
     <Compile Include="Idioma.cs" />
     <Compile Include="Tela.cs" />
     <Compile Include="FundoVideo.cs">
@@ -70,6 +73,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormAssistente.Designer.cs">
+      <DependentUpon>FormAssistente.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormAssistente.Passos.cs">
       <DependentUpon>FormAssistente.cs</DependentUpon>
     </Compile>
     <Compile Include="FormIdioma.cs">

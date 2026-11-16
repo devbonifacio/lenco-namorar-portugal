@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using System.Drawing;
+
+namespace LencoDosNamorados
+{
+    // Formato do lenço
+    public enum FormatoLenco
+    {
+        Quadrado,
+        Losango
+    }
+
+    // Onde fica a figura (coração e flores) dentro do lenço
+    public enum PosicaoFigura
+    {
+        Cima,
+        Baixo
+    }
+
+    // Guarda TODAS as escolhas do visitante, passo a passo.
+    // Há só um Postal por visita (fica dentro do FormAssistente).
+    public class Postal
+    {
+        // ---------- Passo 1: idioma ----------
+        public string Idioma { get; set; } = "pt";
+
+        // ---------- Passo 2: modelo ----------
+        // Os 4 modelos são as combinações de Formato x PosicaoFigura
+        public bool ModeloEscolhido { get; set; } = false;
+        public FormatoLenco Formato { get; set; } = FormatoLenco.Quadrado;
+        public PosicaoFigura Figura { get; set; } = PosicaoFigura.Cima;
+
+        // Número do modelo (0 a 3), útil para guardar ou enviar:
+        // 0 = Quadrado/cima, 1 = Quadrado/baixo, 2 = Losango/cima, 3 = Losango/baixo
+        public int Modelo
+        {
+            get
+            {
+                int numero = (Formato == FormatoLenco.Losango) ? 2 : 0;
+                if (Figura == PosicaoFigura.Baixo) numero += 1;
+                return numero;
+            }
+        }
+
+        // ---------- Passo 3: frase ----------
+        public string Frase { get; set; } = "";
+
+        // ---------- Passo 4: assinatura ----------
+        // A assinatura pode vir do teclado (texto) OU do dedo (traços).
+        public bool AssinaturaFeita { get; set; } = false;
+        public bool AssinaturaComDedo { get; set; } = false;
+
+        // Texto escrito no teclado virtual
+        public string AssinaturaTexto { get; set; } = "";
+
+        // Traços desenhados com o dedo. Cada traço é uma lista de pontos.
+        // Os pontos estão "normalizados": X e Y entre 0 e 1,
+        // assim a assinatura cabe em qualquer tamanho de lenço.
+        public List<List<PointF>> AssinaturaTracos { get; set; } = new List<List<PointF>>();
+
+        // false = reta, true = inclinada
+        public bool AssinaturaInclinada { get; set; } = false;
+    }
+}

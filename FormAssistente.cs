@@ -91,6 +91,7 @@ namespace LencoDosNamorados
             IdiomaEscolhido = _idiomas[_escolhido].Codigo;
 
             CriarBotoesIdioma();
+            CriarPassosNovos();    // passos Modelo, Assinatura e miniatura (FormAssistente.Passos.cs)
             AplicarIdioma();       // traduz a janela e já chama o AtualizarBotoes
         }
 
@@ -483,6 +484,11 @@ namespace LencoDosNamorados
             IdiomaEscolhido = _idiomas[_escolhido].Codigo;
             Idioma.Atual = _idiomas[_escolhido].Pronto ? IdiomaEscolhido : "pt";
             AplicarIdioma();
+
+            // Passo 1 feito: guarda no Postal e avança sozinho para o Modelo
+            _idiomaTocado = true;
+            _postal.Idioma = Idioma.Atual;
+            IrParaPasso(PASSO_MODELO);
         }
 
         // Troca todos os textos da janela para o idioma atual
@@ -521,6 +527,8 @@ namespace LencoDosNamorados
                 botao.FlatAppearance.BorderSize = escolhido ? 4 : 2;
                 botao.FlatAppearance.MouseOverBackColor = escolhido ? Estilo.Vermelho : _corHover;
             }
+
+            AplicarIdiomaPassos();   // textos dos passos novos
         }
 
         // Setas do teclado: ← volta, → avança
@@ -555,6 +563,8 @@ namespace LencoDosNamorados
 
             btnAnterior.SetBounds(margem, meioAltura, TAM_SETA, TAM_SETA);
             btnSeguinte.SetBounds(ClientSize.Width - margem - TAM_SETA, meioAltura, TAM_SETA, TAM_SETA);
+
+            PosicionarPassosNovos();   // miniatura e conteúdo centrado dos passos novos
         }
 
         // Muda para a aba pedida (liberando o "cadeado" só durante a troca)
@@ -565,6 +575,7 @@ namespace LencoDosNamorados
             _mudandoPorBotao = false;
 
             AtualizarBotoes();
+            AtualizarMiniatura();   // mostra/esconde a miniatura do lenço no canto
 
             // Devolve o foco à navegação depois de mudar de página
             BeginInvoke(new Action(() =>
@@ -577,13 +588,15 @@ namespace LencoDosNamorados
         private void AtualizarBotoes()
         {
             bool ultimoPasso = tabPassos.SelectedIndex == tabPassos.TabCount - 1;
-            btnSeguinte.Visible = !ultimoPasso;
+            // A seta direita só aparece se o passo atual já estiver feito
+            btnSeguinte.Visible = !ultimoPasso && PassoConcluido(tabPassos.SelectedIndex);
         }
 
         private void btnSeguinte_Click(object sender, EventArgs e)
         {
             bool ultimoPasso = tabPassos.SelectedIndex == tabPassos.TabCount - 1;
             if (ultimoPasso) return;
+            if (!PassoConcluido(tabPassos.SelectedIndex)) return;
 
             IrParaPasso(tabPassos.SelectedIndex + 1);
         }
@@ -607,6 +620,11 @@ namespace LencoDosNamorados
             {
                 e.Cancel = true;
             }
+        }
+
+        private void tabIdioma_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

@@ -27,7 +27,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Guarde o seu lenço" },
                     { "para", "Para:" },
                     { "de", "De:" },
-                    { "mensagem", "Mensagem:" }
+                    { "mensagem", "Mensagem:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Assinatura" },
+                    { "lbl_assinatura", "Assine o seu lenço" },
+                    { "formato_quadrado", "Quadrado" },
+                    { "formato_losango", "Losango" },
+                    { "figura_cima", "Figura em cima" },
+                    { "figura_baixo", "Figura em baixo" },
+                    { "assin_teclado", "Teclado" },
+                    { "assin_dedo", "Escrever com o dedo" },
+                    { "assin_reta", "Reta" },
+                    { "assin_inclinada", "Inclinada" },
+                    { "btn_limpar", "Limpar" },
+                    { "btn_concluir", "Concluir" },
+                    { "assin_dica_dedo", "Escreva aqui o seu nome com o dedo" },
+                    { "tecla_espaco", "Espaço" },
+                    { "tecla_apagar", "Apagar" },
+                    { "assin_vazia", "Escreva ou desenhe o seu nome primeiro" }
                 }
             },
             { "de", new Dictionary<string, string>
@@ -44,7 +61,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Speichere dein Tuch" },
                     { "para", "An:" },
                     { "de", "Von:" },
-                    { "mensagem", "Nachricht:" }
+                    { "mensagem", "Nachricht:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Unterschrift" },
+                    { "lbl_assinatura", "Unterschreibe dein Tuch" },
+                    { "formato_quadrado", "Quadrat" },
+                    { "formato_losango", "Raute" },
+                    { "figura_cima", "Motiv oben" },
+                    { "figura_baixo", "Motiv unten" },
+                    { "assin_teclado", "Tastatur" },
+                    { "assin_dedo", "Mit dem Finger schreiben" },
+                    { "assin_reta", "Gerade" },
+                    { "assin_inclinada", "Schräg" },
+                    { "btn_limpar", "Alles löschen" },
+                    { "btn_concluir", "Fertig" },
+                    { "assin_dica_dedo", "Schreibe hier deinen Namen mit dem Finger" },
+                    { "tecla_espaco", "Leertaste" },
+                    { "tecla_apagar", "Löschen" },
+                    { "assin_vazia", "Schreibe oder zeichne zuerst deinen Namen" }
                 }
             },
             { "fr", new Dictionary<string, string>
@@ -61,7 +95,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Enregistrez votre mouchoir" },
                     { "para", "Pour :" },
                     { "de", "De :" },
-                    { "mensagem", "Message :" }
+                    { "mensagem", "Message :" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Signature" },
+                    { "lbl_assinatura", "Signez votre mouchoir" },
+                    { "formato_quadrado", "Carré" },
+                    { "formato_losango", "Losange" },
+                    { "figura_cima", "Motif en haut" },
+                    { "figura_baixo", "Motif en bas" },
+                    { "assin_teclado", "Clavier" },
+                    { "assin_dedo", "Écrire avec le doigt" },
+                    { "assin_reta", "Droite" },
+                    { "assin_inclinada", "Inclinée" },
+                    { "btn_limpar", "Tout effacer" },
+                    { "btn_concluir", "Terminer" },
+                    { "assin_dica_dedo", "Écrivez ici votre nom avec le doigt" },
+                    { "tecla_espaco", "Espace" },
+                    { "tecla_apagar", "Effacer" },
+                    { "assin_vazia", "Écrivez ou dessinez d'abord votre nom" }
                 }
             },
             { "it", new Dictionary<string, string>
@@ -78,7 +129,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Salva il tuo fazzoletto" },
                     { "para", "Per:" },
                     { "de", "Da:" },
-                    { "mensagem", "Messaggio:" }
+                    { "mensagem", "Messaggio:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Firma" },
+                    { "lbl_assinatura", "Firma il tuo fazzoletto" },
+                    { "formato_quadrado", "Quadrato" },
+                    { "formato_losango", "Rombo" },
+                    { "figura_cima", "Figura in alto" },
+                    { "figura_baixo", "Figura in basso" },
+                    { "assin_teclado", "Tastiera" },
+                    { "assin_dedo", "Scrivi con il dito" },
+                    { "assin_reta", "Dritta" },
+                    { "assin_inclinada", "Inclinata" },
+                    { "btn_limpar", "Cancella tutto" },
+                    { "btn_concluir", "Fatto" },
+                    { "assin_dica_dedo", "Scrivi qui il tuo nome con il dito" },
+                    { "tecla_espaco", "Spazio" },
+                    { "tecla_apagar", "Cancella" },
+                    { "assin_vazia", "Scrivi o disegna prima il tuo nome" }
                 }
             },
             { "nl", new Dictionary<string, string>
@@ -95,7 +163,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Sla je zakdoek op" },
                     { "para", "Aan:" },
                     { "de", "Van:" },
-                    { "mensagem", "Bericht:" }
+                    { "mensagem", "Bericht:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Handtekening" },
+                    { "lbl_assinatura", "Onderteken je zakdoek" },
+                    { "formato_quadrado", "Vierkant" },
+                    { "formato_losango", "Ruit" },
+                    { "figura_cima", "Figuur boven" },
+                    { "figura_baixo", "Figuur onder" },
+                    { "assin_teclado", "Toetsenbord" },
+                    { "assin_dedo", "Schrijven met je vinger" },
+                    { "assin_reta", "Recht" },
+                    { "assin_inclinada", "Schuin" },
+                    { "btn_limpar", "Alles wissen" },
+                    { "btn_concluir", "Klaar" },
+                    { "assin_dica_dedo", "Schrijf hier je naam met je vinger" },
+                    { "tecla_espaco", "Spatie" },
+                    { "tecla_apagar", "Wissen" },
+                    { "assin_vazia", "Schrijf of teken eerst je naam" }
                 }
             },
             { "es", new Dictionary<string, string>
@@ -112,7 +197,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Guarda tu pañuelo" },
                     { "para", "Para:" },
                     { "de", "De:" },
-                    { "mensagem", "Mensaje:" }
+                    { "mensagem", "Mensaje:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Firma" },
+                    { "lbl_assinatura", "Firma tu pañuelo" },
+                    { "formato_quadrado", "Cuadrado" },
+                    { "formato_losango", "Rombo" },
+                    { "figura_cima", "Figura arriba" },
+                    { "figura_baixo", "Figura abajo" },
+                    { "assin_teclado", "Teclado" },
+                    { "assin_dedo", "Escribir con el dedo" },
+                    { "assin_reta", "Recta" },
+                    { "assin_inclinada", "Inclinada" },
+                    { "btn_limpar", "Borrar todo" },
+                    { "btn_concluir", "Terminar" },
+                    { "assin_dica_dedo", "Escribe aquí tu nombre con el dedo" },
+                    { "tecla_espaco", "Espacio" },
+                    { "tecla_apagar", "Borrar" },
+                    { "assin_vazia", "Escribe o dibuja primero tu nombre" }
                 }
             },
             { "en", new Dictionary<string, string>
@@ -129,7 +231,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Save your handkerchief" },
                     { "para", "To:" },
                     { "de", "From:" },
-                    { "mensagem", "Message:" }
+                    { "mensagem", "Message:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Signature" },
+                    { "lbl_assinatura", "Sign your handkerchief" },
+                    { "formato_quadrado", "Square" },
+                    { "formato_losango", "Diamond" },
+                    { "figura_cima", "Figure on top" },
+                    { "figura_baixo", "Figure at the bottom" },
+                    { "assin_teclado", "Keyboard" },
+                    { "assin_dedo", "Write with your finger" },
+                    { "assin_reta", "Straight" },
+                    { "assin_inclinada", "Slanted" },
+                    { "btn_limpar", "Clear" },
+                    { "btn_concluir", "Done" },
+                    { "assin_dica_dedo", "Write your name here with your finger" },
+                    { "tecla_espaco", "Space" },
+                    { "tecla_apagar", "Delete" },
+                    { "assin_vazia", "Write or draw your name first" }
                 }
             },
             { "et", new Dictionary<string, string>
@@ -146,7 +265,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "Salvesta oma taskurätik" },
                     { "para", "Kellele:" },
                     { "de", "Kellelt:" },
-                    { "mensagem", "Sõnum:" }
+                    { "mensagem", "Sõnum:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "Allkiri" },
+                    { "lbl_assinatura", "Allkirjasta oma taskurätik" },
+                    { "formato_quadrado", "Ruut" },
+                    { "formato_losango", "Romb" },
+                    { "figura_cima", "Kujund üleval" },
+                    { "figura_baixo", "Kujund all" },
+                    { "assin_teclado", "Klaviatuur" },
+                    { "assin_dedo", "Kirjuta sõrmega" },
+                    { "assin_reta", "Sirge" },
+                    { "assin_inclinada", "Kaldu" },
+                    { "btn_limpar", "Tühjenda" },
+                    { "btn_concluir", "Valmis" },
+                    { "assin_dica_dedo", "Kirjuta siia sõrmega oma nimi" },
+                    { "tecla_espaco", "Tühik" },
+                    { "tecla_apagar", "Kustuta" },
+                    { "assin_vazia", "Kirjuta või joonista kõigepealt oma nimi" }
                 }
             },
             { "hi", new Dictionary<string, string>
@@ -163,7 +299,24 @@ namespace LencoDosNamorados
                     { "lbl_exportar", "अपना रूमाल सहेजें" },
                     { "para", "किसके लिए:" },
                     { "de", "किसकी ओर से:" },
-                    { "mensagem", "संदेश:" }
+                    { "mensagem", "संदेश:" },
+                    // Passos Modelo e Assinatura
+                    { "aba_assinatura", "हस्ताक्षर" },
+                    { "lbl_assinatura", "अपने रूमाल पर हस्ताक्षर करें" },
+                    { "formato_quadrado", "वर्गाकार" },
+                    { "formato_losango", "समचतुर्भुज" },
+                    { "figura_cima", "चित्र ऊपर" },
+                    { "figura_baixo", "चित्र नीचे" },
+                    { "assin_teclado", "कीबोर्ड" },
+                    { "assin_dedo", "उंगली से लिखें" },
+                    { "assin_reta", "सीधा" },
+                    { "assin_inclinada", "तिरछा" },
+                    { "btn_limpar", "सब मिटाएँ" },
+                    { "btn_concluir", "पूरा करें" },
+                    { "assin_dica_dedo", "यहाँ उंगली से अपना नाम लिखें" },
+                    { "tecla_espaco", "स्पेस" },
+                    { "tecla_apagar", "मिटाएँ" },
+                    { "assin_vazia", "पहले अपना नाम लिखें या बनाएँ" }
                 }
             }
         };
