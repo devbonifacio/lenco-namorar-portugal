@@ -75,9 +75,7 @@ namespace LencoDosNamorados
             ConfigurarSeta(btnAnterior);
             ConfigurarSeta(btnSeguinte);
 
-            // Setas do teclado
-            this.KeyPreview = true;
-            this.KeyDown += FormAssistente_KeyDown;
+            // Setas do teclado: tratadas em ProcessCmdKey (mais abaixo)
 
             // Tela cheia ao abrir + recalcular as posições sempre que o tamanho mudar
             this.Load += (s, e) => { Tela.TelaCheia(this); PosicionarControles(); };
@@ -177,9 +175,10 @@ namespace LencoDosNamorados
 
             lblIdioma.AutoSize = false;
             lblIdioma.Dock = DockStyle.Top;
-            lblIdioma.Height = 44;
-            lblIdioma.TextAlign = ContentAlignment.MiddleLeft;
-            lblIdioma.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblIdioma.Height = 64;
+            lblIdioma.TextAlign = ContentAlignment.MiddleCenter;   // centrado, como os outros títulos
+            lblIdioma.Font = Estilo.FonteTitulo(22F);               // letra manuscrita do lenço
+            lblIdioma.ForeColor = Estilo.Vermelho;
             tabIdioma.Padding = new Padding(10);
 
             TableLayoutPanel grelha = new TableLayoutPanel();
@@ -531,21 +530,31 @@ namespace LencoDosNamorados
             AplicarIdiomaPassos();   // textos dos passos novos
         }
 
-        // Setas do teclado: ← volta, → avança
-        private void FormAssistente_KeyDown(object sender, KeyEventArgs e)
+        // ------------------------------------------------------------
+        //  Setas do teclado: <- volta, -> avança.
+        //  Usamos ProcessCmdKey (e não KeyDown) porque o Windows trata as
+        //  setas ANTES do KeyDown: se um botão tiver o foco (por exemplo,
+        //  depois de tocar em "Reta"), as setas só saltavam de botão em botão.
+        //  O ProcessCmdKey corre primeiro que tudo, por isso funciona sempre.
+        // ------------------------------------------------------------
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (this.ActiveControl is TextBox) return;
-
-            if (e.KeyCode == Keys.Left)
+            // Num campo de texto, as setas servem para mexer o cursor no texto.
+            // (Para voltar a usar as setas, basta tocar fora do campo.)
+            if (!(this.ActiveControl is TextBox))
             {
-                btnAnterior.PerformClick();
-                e.Handled = true;
+                if (keyData == Keys.Left)
+                {
+                    btnAnterior.PerformClick();
+                    return true;   // tecla tratada: o Windows não faz mais nada com ela
+                }
+                if (keyData == Keys.Right)
+                {
+                    if (btnSeguinte.Visible) btnSeguinte.PerformClick();
+                    return true;
+                }
             }
-            else if (e.KeyCode == Keys.Right && btnSeguinte.Visible)
-            {
-                btnSeguinte.PerformClick();
-                e.Handled = true;
-            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         // Abas no meio, seta esquerda na lateral ESQUERDA e seta direita na lateral DIREITA

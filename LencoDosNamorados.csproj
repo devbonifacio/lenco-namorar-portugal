@@ -33,6 +33,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="QRCoder, Version=1.8.1.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
+      <HintPath>packages\QRCoder.1.8.1\lib\net40\QRCoder.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -53,6 +56,7 @@
   <ItemGroup>
     <Compile Include="Estilo.cs" />
     <Compile Include="Postal.cs" />
+    <Compile Include="QRcode.cs" />
     <Compile Include="DesenhoLenco.cs" />
     <Compile Include="ControlosToque.cs" />
     <Compile Include="Idioma.cs" />
@@ -77,6 +81,11 @@
     </Compile>
     <Compile Include="FormAssistente.Passos.cs">
       <DependentUpon>FormAssistente.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormAssistente.Frase.cs">
+      <DependentUpon>FormAssistente.cs</DependentUpon>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormIdioma.cs">
       <SubType>Form</SubType>
@@ -132,6 +141,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-</Project>
+</Project>

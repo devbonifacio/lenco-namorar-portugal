@@ -80,6 +80,10 @@ namespace LencoDosNamorados
 
             assistenteAberto = true;
 
+            // Cada visitante começa em português
+            // (senão herdava o idioma escolhido pelo visitante anterior)
+            Idioma.Atual = "pt";
+
             FormAssistente assistente = new FormAssistente();
 
             this.Hide();

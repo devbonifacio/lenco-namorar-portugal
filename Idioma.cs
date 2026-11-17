@@ -44,7 +44,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Escreva aqui o seu nome com o dedo" },
                     { "tecla_espaco", "Espaço" },
                     { "tecla_apagar", "Apagar" },
-                    { "assin_vazia", "Escreva ou desenhe o seu nome primeiro" }
+                    { "assin_vazia", "Escreva ou desenhe o seu nome primeiro" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Escolha uma frase" },
+                    { "frase_1", "Amor para sempre" },
+                    { "frase_2", "Guardado no coração" },
+                    { "frase_3", "Do Minho com carinho" },
+                    { "frase_4", "Tu és o meu tesouro" }
                 }
             },
             { "de", new Dictionary<string, string>
@@ -78,7 +84,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Schreibe hier deinen Namen mit dem Finger" },
                     { "tecla_espaco", "Leertaste" },
                     { "tecla_apagar", "Löschen" },
-                    { "assin_vazia", "Schreibe oder zeichne zuerst deinen Namen" }
+                    { "assin_vazia", "Schreibe oder zeichne zuerst deinen Namen" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Wähle einen Spruch" },
+                    { "frase_1", "Liebe für immer" },
+                    { "frase_2", "Im Herzen bewahrt" },
+                    { "frase_3", "Aus dem Minho mit Liebe" },
+                    { "frase_4", "Du bist mein Schatz" }
                 }
             },
             { "fr", new Dictionary<string, string>
@@ -112,7 +124,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Écrivez ici votre nom avec le doigt" },
                     { "tecla_espaco", "Espace" },
                     { "tecla_apagar", "Effacer" },
-                    { "assin_vazia", "Écrivez ou dessinez d'abord votre nom" }
+                    { "assin_vazia", "Écrivez ou dessinez d'abord votre nom" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Choisissez une phrase" },
+                    { "frase_1", "Amour pour toujours" },
+                    { "frase_2", "Gardé dans le cœur" },
+                    { "frase_3", "Du Minho avec tendresse" },
+                    { "frase_4", "Tu es mon trésor" }
                 }
             },
             { "it", new Dictionary<string, string>
@@ -146,7 +164,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Scrivi qui il tuo nome con il dito" },
                     { "tecla_espaco", "Spazio" },
                     { "tecla_apagar", "Cancella" },
-                    { "assin_vazia", "Scrivi o disegna prima il tuo nome" }
+                    { "assin_vazia", "Scrivi o disegna prima il tuo nome" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Scegli una frase" },
+                    { "frase_1", "Amore per sempre" },
+                    { "frase_2", "Custodito nel cuore" },
+                    { "frase_3", "Dal Minho con affetto" },
+                    { "frase_4", "Sei il mio tesoro" }
                 }
             },
             { "nl", new Dictionary<string, string>
@@ -180,7 +204,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Schrijf hier je naam met je vinger" },
                     { "tecla_espaco", "Spatie" },
                     { "tecla_apagar", "Wissen" },
-                    { "assin_vazia", "Schrijf of teken eerst je naam" }
+                    { "assin_vazia", "Schrijf of teken eerst je naam" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Kies een zin" },
+                    { "frase_1", "Liefde voor altijd" },
+                    { "frase_2", "Bewaard in het hart" },
+                    { "frase_3", "Uit de Minho met liefde" },
+                    { "frase_4", "Jij bent mijn schat" }
                 }
             },
             { "es", new Dictionary<string, string>
@@ -214,7 +244,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Escribe aquí tu nombre con el dedo" },
                     { "tecla_espaco", "Espacio" },
                     { "tecla_apagar", "Borrar" },
-                    { "assin_vazia", "Escribe o dibuja primero tu nombre" }
+                    { "assin_vazia", "Escribe o dibuja primero tu nombre" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Elige una frase" },
+                    { "frase_1", "Amor para siempre" },
+                    { "frase_2", "Guardado en el corazón" },
+                    { "frase_3", "Desde el Minho con cariño" },
+                    { "frase_4", "Eres mi tesoro" }
                 }
             },
             { "en", new Dictionary<string, string>
@@ -248,7 +284,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Write your name here with your finger" },
                     { "tecla_espaco", "Space" },
                     { "tecla_apagar", "Delete" },
-                    { "assin_vazia", "Write or draw your name first" }
+                    { "assin_vazia", "Write or draw your name first" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Choose a phrase" },
+                    { "frase_1", "Love forever" },
+                    { "frase_2", "Kept in my heart" },
+                    { "frase_3", "From Minho with love" },
+                    { "frase_4", "You are my treasure" }
                 }
             },
             { "et", new Dictionary<string, string>
@@ -282,7 +324,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "Kirjuta siia sõrmega oma nimi" },
                     { "tecla_espaco", "Tühik" },
                     { "tecla_apagar", "Kustuta" },
-                    { "assin_vazia", "Kirjuta või joonista kõigepealt oma nimi" }
+                    { "assin_vazia", "Kirjuta või joonista kõigepealt oma nimi" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "Vali lause" },
+                    { "frase_1", "Armastus igavesti" },
+                    { "frase_2", "Hoitud südames" },
+                    { "frase_3", "Minhost armastusega" },
+                    { "frase_4", "Sa oled mu aare" }
                 }
             },
             { "hi", new Dictionary<string, string>
@@ -316,7 +364,13 @@ namespace LencoDosNamorados
                     { "assin_dica_dedo", "यहाँ उंगली से अपना नाम लिखें" },
                     { "tecla_espaco", "स्पेस" },
                     { "tecla_apagar", "मिटाएँ" },
-                    { "assin_vazia", "पहले अपना नाम लिखें या बनाएँ" }
+                    { "assin_vazia", "पहले अपना नाम लिखें या बनाएँ" },
+                    // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
+                    { "lbl_frase", "एक वाक्य चुनें" },
+                    { "frase_1", "हमेशा के लिए प्यार" },
+                    { "frase_2", "दिल में बसा" },
+                    { "frase_3", "मिन्हो से प्यार के साथ" },
+                    { "frase_4", "तुम मेरा ख़ज़ाना हो" }
                 }
             }
         };

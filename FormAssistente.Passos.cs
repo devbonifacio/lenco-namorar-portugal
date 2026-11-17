@@ -40,6 +40,10 @@ namespace LencoDosNamorados
         // Passos 5 e 6: lenço grande
         private MiniaturaLenco _lencoPrevisualizacao, _lencoExportar;
 
+        // QR Code (parte do Ivan e do Kevin)
+        private PictureBox _pictureBoxQrcode;
+        private Button _btnGerarQrcode;
+
         // ============================================================
         //  CRIAR TUDO (chamado uma vez, no construtor)
         // ============================================================
@@ -51,13 +55,7 @@ namespace LencoDosNamorados
             CriarPassoAssinatura();
             CriarPassoFinal();
             CentrarPassoIdioma();
-
-            // Passo 3: a frase escrita vai para o Postal e aparece logo na miniatura
-            txtTexto.TextChanged += (s, e) =>
-            {
-                _postal.Frase = txtTexto.Text;
-                RedesenharLencos();
-            };
+            CriarPassoFrase();   // passo 3: frases prontas (FormAssistente.Frase.cs)
         }
 
         // ------------------------------------------------------------
@@ -70,6 +68,18 @@ namespace LencoDosNamorados
             tabPassos.Appearance = TabAppearance.FlatButtons; // abas como "botões" planos
             tabPassos.SizeMode = TabSizeMode.Fixed;           // todas do mesmo tamanho...
             tabPassos.ItemSize = new Size(0, 1);              // ...com 1 píxel de altura (invisíveis)
+
+            foreach (TabPage aba in tabPassos.TabPages)
+            {
+                // Mesmo fundo de linho do resto do programa
+                // (no Windows as abas vinham brancas)
+                aba.UseVisualStyleBackColor = false;
+                aba.BackColor = Estilo.Linho;
+
+                // Tocar numa zona vazia tira o foco de um campo de texto,
+                // e as setas do teclado voltam a mudar de passo
+                aba.MouseDown += (s, e) => tabPassos.Focus();
+            }
         }
 
         // ------------------------------------------------------------
@@ -102,7 +112,7 @@ namespace LencoDosNamorados
         {
             titulo.AutoSize = false;
             titulo.TextAlign = ContentAlignment.MiddleCenter;
-            titulo.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            titulo.Font = Estilo.FonteTitulo(22F);   // letra manuscrita do lenço
             titulo.ForeColor = Estilo.Vermelho;
         }
 
@@ -129,8 +139,12 @@ namespace LencoDosNamorados
         }
 
         // ============================================================
-        //  PASSO 1: só centrar na vertical a grelha de bandeiras que já existe
+        //  PASSO 1: centrar a grelha de bandeiras (vertical e horizontal)
         // ============================================================
+
+        // Largura máxima da grelha: em ecrãs muito largos as bandeiras
+        // não esticam, ficam juntas no meio.
+        private const int LARGURA_MAX_BANDEIRAS = 1400;
         private void CentrarPassoIdioma()
         {
             // O painel com as bandeiras foi criado em CriarBotoesIdioma()
@@ -142,9 +156,16 @@ namespace LencoDosNamorados
                 Control grelha = painel.Controls[0];
                 painel.Resize += (s, e) =>
                 {
-                    // espaço por cima = metade do que sobra
-                    int sobra = painel.ClientSize.Height - grelha.Height;
-                    painel.Padding = new Padding(0, Math.Max(0, sobra / 2), 0, 0);
+                    // vertical: espaço por cima = metade da altura que sobra
+                    int sobraAltura = painel.ClientSize.Height - grelha.Height;
+                    int cima = Math.Max(0, sobraAltura / 2);
+
+                    // horizontal: se o ecrã for mais largo que o máximo,
+                    // a sobra é dividida igualmente pelos dois lados
+                    int sobraLargura = painel.ClientSize.Width - LARGURA_MAX_BANDEIRAS;
+                    int lado = Math.Max(0, sobraLargura / 2);
+
+                    painel.Padding = new Padding(lado, cima, lado, 0);
                 };
             }
         }
@@ -156,6 +177,7 @@ namespace LencoDosNamorados
         {
             _miniatura = new MiniaturaLenco();
             _miniatura.Postal = _postal;
+            _miniatura.BackColor = Color.Transparent;   // sem "caixa": só o lenço, sobre o linho
             _miniatura.Visible = false;
             this.Controls.Add(_miniatura);
             _miniatura.BringToFront();   // fica por cima das abas
@@ -176,7 +198,10 @@ namespace LencoDosNamorados
         {
             if (_miniatura == null) return;
 
-            _miniatura.Visible = _postal.ModeloEscolhido && tabPassos.SelectedIndex > PASSO_MODELO;
+            // Aparece depois do Modelo, mas NÃO no último passo (aí o lenço já está em grande)
+            _miniatura.Visible = _postal.ModeloEscolhido
+                                 && tabPassos.SelectedIndex > PASSO_MODELO
+                                 && tabPassos.SelectedIndex != PASSO_EXPORTAR;
             PosicionarPassosNovos();
             _miniatura.Invalidate();
         }
@@ -187,6 +212,7 @@ namespace LencoDosNamorados
         {
             PosicionarMiniatura();
             PosicionarPassoModelo();
+            PosicionarPassoFrase();
             PosicionarPassoAssinatura();
             PosicionarPassoPrevisualizacao();
             PosicionarPassoExportar();
@@ -306,11 +332,16 @@ namespace LencoDosNamorados
             {
                 _lblNome.Text = _teclado.Texto + "|";   // "|" = cursor
                 _lblAviso.Visible = false;
+                AtualizarAssinaturaAoVivo();            // o nome aparece logo no lenço
             };
 
             // d) Área para escrever com o dedo
             _areaDesenho = new AreaDesenho();
-            _areaDesenho.Alterado += (s, e) => _lblAviso.Visible = false;
+            _areaDesenho.Alterado += (s, e) =>
+            {
+                _lblAviso.Visible = false;
+                AtualizarAssinaturaAoVivo();            // cada traço aparece logo no lenço
+            };
 
             // e) Orientação: reta ou inclinada
             _btnReta = CriarBotaoGrande();
@@ -419,6 +450,7 @@ namespace LencoDosNamorados
             MarcarBotao(_btnTeclado, !comDedo);
             MarcarBotao(_btnDedo, comDedo);
             _lblAviso.Visible = false;
+            AtualizarAssinaturaAoVivo();
         }
 
         // Reta (false) ou inclinada (true)
@@ -427,6 +459,25 @@ namespace LencoDosNamorados
             _inclinada = inclinada;
             MarcarBotao(_btnReta, !inclinada);
             MarcarBotao(_btnInclinada, inclinada);
+            AtualizarAssinaturaAoVivo();   // a miniatura inclina/endireita logo
+        }
+
+        // Copia o que está a ser escrito/desenhado para o Postal e redesenha os lenços.
+        // Assim a miniatura do canto acompanha o visitante em tempo real.
+        // (O passo só fica "concluído" quando se carrega em Concluir.)
+        private void AtualizarAssinaturaAoVivo()
+        {
+            if (_teclado == null || _areaDesenho == null) return;
+
+            _postal.AssinaturaComDedo = _modoDedo;
+            _postal.AssinaturaInclinada = _inclinada;
+
+            if (_modoDedo)
+                _postal.AssinaturaTracos = _areaDesenho.TracosNormalizados();
+            else
+                _postal.AssinaturaTexto = _teclado.Texto.Trim();
+
+            RedesenharLencos();
         }
 
         // Concluir: guarda a assinatura no Postal, atualiza o lenço e avança
@@ -475,13 +526,28 @@ namespace LencoDosNamorados
 
             // --- Exportar: o lenço em grande ---
             PrepararTitulo(lblExportar);
+
             _lencoExportar = new MiniaturaLenco();
             _lencoExportar.Postal = _postal;
             _lencoExportar.BackColor = Color.Transparent;
             tabExportar.Controls.Add(_lencoExportar);
+
+            // Espaço para apresentar o QR Code
+            _pictureBoxQrcode = new PictureBox();
+            _pictureBoxQrcode.BackColor = Color.White;
+            _pictureBoxQrcode.BorderStyle = BorderStyle.FixedSingle;
+            _pictureBoxQrcode.SizeMode = PictureBoxSizeMode.Zoom;
+            _pictureBoxQrcode.Visible = false;
+            tabExportar.Controls.Add(_pictureBoxQrcode);
+
+            // Botão para gerar o QR Code
+            _btnGerarQrcode = CriarBotaoGrande();
+            _btnGerarQrcode.Text = "Gerar QR Code";
+            _btnGerarQrcode.Click += BtnGerarQrcode_Click;
+            tabExportar.Controls.Add(_btnGerarQrcode);
+
             tabExportar.Resize += (s, e) => PosicionarPassoExportar();
         }
-
         private void PosicionarPassoPrevisualizacao()
         {
             if (_lencoPrevisualizacao == null) return;
@@ -496,19 +562,48 @@ namespace LencoDosNamorados
             _lencoPrevisualizacao.SetBounds(area.X + (area.Width - lado) / 2, y + altTitulo, lado, lado);
         }
 
-        // Título em cima e o lenço em grande, tudo centrado (igual à pré-visualização)
+        // Gera um QR Code provisório sem mensagem ou ligação associada.
+        private void BtnGerarQrcode_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Por enquanto, o QR Code contém apenas um espaço em branco.
+                // Assim, é criado e apresentado, mas não abre mensagem nem site.
+                Bitmap novoQr = QRcode.Gerar(" ");
+                Image anterior = _pictureBoxQrcode.Image;
+                _pictureBoxQrcode.Image = novoQr;
+                _pictureBoxQrcode.Visible = true;
+                if (anterior != null) anterior.Dispose();
+                PosicionarPassoExportar();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Não foi possível gerar o QR Code: " + ex.Message,
+                    "QR Code", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Organiza o lenço, o QR Code e o botão no passo Exportar.
         private void PosicionarPassoExportar()
         {
             if (_lencoExportar == null) return;
 
             Rectangle area = AreaUtil(tabExportar, true);
             const int altTitulo = 56;
+            int margem = 20;
+            int ladoQr = Math.Max(110, Math.Min(180, area.Width / 4));
+            int ladoLenco = Math.Max(100, Math.Min(area.Height - altTitulo - 90, area.Width - ladoQr - 3 * margem));
+            int topo = area.Y + altTitulo;
+            int totalLargura = ladoLenco + margem + ladoQr;
+            int xInicio = area.X + Math.Max(0, (area.Width - totalLargura) / 2);
 
-            int lado = Math.Max(100, Math.Min(area.Width, area.Height - altTitulo));
-            int y = area.Y + Math.Max(0, (area.Height - altTitulo - lado) / 2);
+            int yLenco = topo + Math.Max(0, (area.Height - altTitulo - ladoLenco - 60) / 2);
 
-            lblExportar.SetBounds(area.X, y, area.Width, altTitulo);
-            _lencoExportar.SetBounds(area.X + (area.Width - lado) / 2, y + altTitulo, lado, lado);
+            // Título centrado por cima do lenço (mesma largura e logo acima dele)
+            lblExportar.SetBounds(xInicio, Math.Max(area.Y, yLenco - altTitulo), ladoLenco, altTitulo);
+            _lencoExportar.SetBounds(xInicio, yLenco, ladoLenco, ladoLenco);
+            _pictureBoxQrcode.SetBounds(xInicio + ladoLenco + margem, topo + 20, ladoQr, ladoQr);
+            _btnGerarQrcode.SetBounds(xInicio + ladoLenco + margem - 10, topo + ladoQr + 35, ladoQr + 20, 55);
         }
 
         // ============================================================
@@ -524,7 +619,7 @@ namespace LencoDosNamorados
             {
                 case PASSO_IDIOMA: return _idiomaTocado;
                 case PASSO_MODELO: return _postal.ModeloEscolhido;
-                case PASSO_MENSAGEM: return true;   // passo 3 ainda com o formulário antigo
+                case PASSO_MENSAGEM: return _postal.FraseIndice >= 0;   // já escolheu uma frase
                 case PASSO_ASSINATURA: return _postal.AssinaturaFeita;
                 case PASSO_PREVISUALIZACAO: return true;
                 default: return false;              // Exportar é o último
@@ -539,6 +634,7 @@ namespace LencoDosNamorados
             if (_cartoesModelo == null) return;   // ainda não foi tudo criado
 
             _postal.Idioma = Idioma.Atual;
+            AplicarIdiomaFrase();   // título e frases do passo 3
 
             tabAssinatura.Text = Idioma.T("aba_assinatura");
             lblAssinatura.Text = Idioma.T("lbl_assinatura");

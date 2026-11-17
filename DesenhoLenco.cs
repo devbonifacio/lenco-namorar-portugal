@@ -78,7 +78,8 @@ namespace LencoDosNamorados
                                       Estilo.Vermelho, true);
             }
 
-            if (postal.AssinaturaFeita)
+            // Assinatura: aparece logo enquanto se escreve (não só depois de Concluir)
+            if (postal.TemAssinatura)
                 DesenharAssinatura(g, zonaAssinatura, postal);
         }
 

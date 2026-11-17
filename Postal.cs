@@ -45,6 +45,10 @@ namespace LencoDosNamorados
         // ---------- Passo 3: frase ----------
         public string Frase { get; set; } = "";
 
+        // Número da frase escolhida (-1 = nenhuma ainda).
+        // Serve para traduzir a frase se o visitante mudar de idioma.
+        public int FraseIndice { get; set; } = -1;
+
         // ---------- Passo 4: assinatura ----------
         // A assinatura pode vir do teclado (texto) OU do dedo (traços).
         public bool AssinaturaFeita { get; set; } = false;
@@ -60,5 +64,16 @@ namespace LencoDosNamorados
 
         // false = reta, true = inclinada
         public bool AssinaturaInclinada { get; set; } = false;
+
+        // Há alguma coisa escrita/desenhada? (usado para mostrar a assinatura
+        // no lenço AO VIVO, enquanto o visitante ainda está a escrever)
+        public bool TemAssinatura
+        {
+            get
+            {
+                if (AssinaturaComDedo) return AssinaturaTracos.Count > 0;
+                return AssinaturaTexto.Trim().Length > 0;
+            }
+        }
     }
 }

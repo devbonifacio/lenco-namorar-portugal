@@ -15,6 +15,33 @@ namespace LencoDosNamorados
         public static readonly Color Verde    = Color.FromArgb(80, 160, 70);
         public static readonly Color Roxo     = Color.FromArgb(150, 70, 160);
 
+        // ------------------------------------------------------------
+        //  LETRA DOS TÍTULOS: manuscrita, como o bordado dos lenços.
+        //  Segoe Script vem com o Windows (é a mesma do ecrã inicial).
+        //  Se não existir, tenta outras; no pior caso usa uma letra serifada.
+        // ------------------------------------------------------------
+        private static FontFamily _familiaTitulo;
+
+        public static Font FonteTitulo(float tamanho)
+        {
+            if (_familiaTitulo == null)
+            {
+                string[] preferidas = { "Segoe Script", "Segoe Print", "Gabriola", "Georgia" };
+                foreach (string nome in preferidas)
+                {
+                    foreach (FontFamily familia in FontFamily.Families)
+                    {
+                        if (familia.Name == nome) { _familiaTitulo = familia; break; }
+                    }
+                    if (_familiaTitulo != null) break;
+                }
+                if (_familiaTitulo == null) _familiaTitulo = FontFamily.GenericSerif;
+            }
+
+            FontStyle estilo = _familiaTitulo.IsStyleAvailable(FontStyle.Bold) ? FontStyle.Bold : FontStyle.Regular;
+            return new Font(_familiaTitulo, tamanho, estilo);
+        }
+
         // Desenha a borda vermelha em festões (ondinhas) + o pontilhado por dentro
         public static void DesenharBorda(Graphics g, Rectangle area)
         {
