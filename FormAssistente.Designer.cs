@@ -55,7 +55,7 @@ namespace LencoDosNamorados
             this.tabPassos.Controls.Add(this.tabPrevisualizacao);
             this.tabPassos.Controls.Add(this.tabExportar);
             this.tabPassos.Location = new System.Drawing.Point(18, 20);
-            this.tabPassos.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabPassos.Margin = new System.Windows.Forms.Padding(2);
             this.tabPassos.Name = "tabPassos";
             this.tabPassos.SelectedIndex = 0;
             this.tabPassos.Size = new System.Drawing.Size(564, 273);
@@ -66,9 +66,9 @@ namespace LencoDosNamorados
             // 
             this.tabIdioma.Controls.Add(this.lblIdioma);
             this.tabIdioma.Location = new System.Drawing.Point(4, 22);
-            this.tabIdioma.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabIdioma.Margin = new System.Windows.Forms.Padding(2);
             this.tabIdioma.Name = "tabIdioma";
-            this.tabIdioma.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabIdioma.Padding = new System.Windows.Forms.Padding(2);
             this.tabIdioma.Size = new System.Drawing.Size(556, 247);
             this.tabIdioma.TabIndex = 0;
             this.tabIdioma.Text = "2 · Idioma";
@@ -89,9 +89,9 @@ namespace LencoDosNamorados
             // 
             this.tabModelo.Controls.Add(this.lblModelo);
             this.tabModelo.Location = new System.Drawing.Point(4, 22);
-            this.tabModelo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabModelo.Margin = new System.Windows.Forms.Padding(2);
             this.tabModelo.Name = "tabModelo";
-            this.tabModelo.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabModelo.Padding = new System.Windows.Forms.Padding(2);
             this.tabModelo.Size = new System.Drawing.Size(556, 247);
             this.tabModelo.TabIndex = 1;
             this.tabModelo.Text = "3 · Modelo";
@@ -116,9 +116,9 @@ namespace LencoDosNamorados
             this.tabMensagem.Controls.Add(this.lblTexto);
             this.tabMensagem.Controls.Add(this.txtTexto);
             this.tabMensagem.Location = new System.Drawing.Point(4, 22);
-            this.tabMensagem.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabMensagem.Margin = new System.Windows.Forms.Padding(2);
             this.tabMensagem.Name = "tabMensagem";
-            this.tabMensagem.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabMensagem.Padding = new System.Windows.Forms.Padding(2);
             this.tabMensagem.Size = new System.Drawing.Size(556, 247);
             this.tabMensagem.TabIndex = 2;
             this.tabMensagem.Text = "4 · Mensagem";
@@ -137,7 +137,7 @@ namespace LencoDosNamorados
             // txtPara
             // 
             this.txtPara.Location = new System.Drawing.Point(60, 14);
-            this.txtPara.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtPara.Margin = new System.Windows.Forms.Padding(2);
             this.txtPara.Name = "txtPara";
             this.txtPara.Size = new System.Drawing.Size(226, 20);
             this.txtPara.TabIndex = 1;
@@ -155,7 +155,7 @@ namespace LencoDosNamorados
             // txtDe
             // 
             this.txtDe.Location = new System.Drawing.Point(60, 46);
-            this.txtDe.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtDe.Margin = new System.Windows.Forms.Padding(2);
             this.txtDe.Name = "txtDe";
             this.txtDe.Size = new System.Drawing.Size(226, 20);
             this.txtDe.TabIndex = 3;
@@ -173,7 +173,7 @@ namespace LencoDosNamorados
             // txtTexto
             // 
             this.txtTexto.Location = new System.Drawing.Point(60, 102);
-            this.txtTexto.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtTexto.Margin = new System.Windows.Forms.Padding(2);
             this.txtTexto.Multiline = true;
             this.txtTexto.Name = "txtTexto";
             this.txtTexto.Size = new System.Drawing.Size(376, 98);
@@ -183,9 +183,9 @@ namespace LencoDosNamorados
             // 
             this.tabAssinatura.Controls.Add(this.lblAssinatura);
             this.tabAssinatura.Location = new System.Drawing.Point(4, 22);
-            this.tabAssinatura.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabAssinatura.Margin = new System.Windows.Forms.Padding(2);
             this.tabAssinatura.Name = "tabAssinatura";
-            this.tabAssinatura.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabAssinatura.Padding = new System.Windows.Forms.Padding(2);
             this.tabAssinatura.Size = new System.Drawing.Size(556, 247);
             this.tabAssinatura.TabIndex = 5;
             this.tabAssinatura.Text = "4 · Assinatura";
@@ -197,7 +197,7 @@ namespace LencoDosNamorados
             this.lblAssinatura.Location = new System.Drawing.Point(15, 16);
             this.lblAssinatura.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblAssinatura.Name = "lblAssinatura";
-            this.lblAssinatura.Size = new System.Drawing.Size(130, 13);
+            this.lblAssinatura.Size = new System.Drawing.Size(100, 13);
             this.lblAssinatura.TabIndex = 0;
             this.lblAssinatura.Text = "Passo 4: Assinatura";
             // 
@@ -205,9 +205,9 @@ namespace LencoDosNamorados
             // 
             this.tabPrevisualizacao.Controls.Add(this.lblPrevisualizacao);
             this.tabPrevisualizacao.Location = new System.Drawing.Point(4, 22);
-            this.tabPrevisualizacao.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabPrevisualizacao.Margin = new System.Windows.Forms.Padding(2);
             this.tabPrevisualizacao.Name = "tabPrevisualizacao";
-            this.tabPrevisualizacao.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabPrevisualizacao.Padding = new System.Windows.Forms.Padding(2);
             this.tabPrevisualizacao.Size = new System.Drawing.Size(556, 247);
             this.tabPrevisualizacao.TabIndex = 3;
             this.tabPrevisualizacao.Text = "5 · Pré-visualização";
@@ -227,9 +227,9 @@ namespace LencoDosNamorados
             // 
             this.tabExportar.Controls.Add(this.lblExportar);
             this.tabExportar.Location = new System.Drawing.Point(4, 22);
-            this.tabExportar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabExportar.Margin = new System.Windows.Forms.Padding(2);
             this.tabExportar.Name = "tabExportar";
-            this.tabExportar.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabExportar.Padding = new System.Windows.Forms.Padding(2);
             this.tabExportar.Size = new System.Drawing.Size(556, 247);
             this.tabExportar.TabIndex = 4;
             this.tabExportar.Text = "6 · Exportar";
@@ -248,7 +248,7 @@ namespace LencoDosNamorados
             // btnAnterior
             // 
             this.btnAnterior.Location = new System.Drawing.Point(18, 306);
-            this.btnAnterior.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnAnterior.Margin = new System.Windows.Forms.Padding(2);
             this.btnAnterior.Name = "btnAnterior";
             this.btnAnterior.Size = new System.Drawing.Size(90, 32);
             this.btnAnterior.TabIndex = 1;
@@ -259,7 +259,7 @@ namespace LencoDosNamorados
             // btnSeguinte
             // 
             this.btnSeguinte.Location = new System.Drawing.Point(492, 306);
-            this.btnSeguinte.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnSeguinte.Margin = new System.Windows.Forms.Padding(2);
             this.btnSeguinte.Name = "btnSeguinte";
             this.btnSeguinte.Size = new System.Drawing.Size(90, 32);
             this.btnSeguinte.TabIndex = 2;
@@ -276,7 +276,7 @@ namespace LencoDosNamorados
             this.Controls.Add(this.btnSeguinte);
             this.Controls.Add(this.btnAnterior);
             this.Controls.Add(this.tabPassos);
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "FormAssistente";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Lenço dos Namorados - Criar postal";

@@ -15,7 +15,12 @@ namespace LencoDosNamorados
         private const int PASSO_MENSAGEM = 2;
         private const int PASSO_ASSINATURA = 3;
         private const int PASSO_PREVISUALIZACAO = 4;
-        private const int PASSO_EXPORTAR = 5;
+        private const int PASSO_EMAIL = 5;          // aba criada em código (FormAssistente.Email.cs)
+        private const int PASSO_EXPORTAR = 6;
+
+        // Tamanho dos títulos de TODOS os passos (aumentado a pedido do professor)
+        private const int ALT_TITULO = 104;          // altura da "caixa" do título, em píxeis
+        private const float TAM_LETRA_TITULO = 40F;  // tamanho MÁXIMO da letra do título
 
         // Todas as escolhas do visitante
         private readonly Postal _postal = new Postal();
@@ -49,11 +54,13 @@ namespace LencoDosNamorados
         // ============================================================
         private void CriarPassosNovos()
         {
+            CriarPassoEmail();   // passo 6: email (FormAssistente.Email.cs) – tem de ser antes do EsconderAbas
             EsconderAbas();
             CriarMiniatura();
             CriarPassoModelo();
             CriarPassoAssinatura();
             CriarPassoFinal();
+            CriarEcraFim();      // botão Terminar + ecrã de agradecimento (FormAssistente.Fim.cs)
             CentrarPassoIdioma();
             CriarPassoFrase();   // passo 3: frases prontas (FormAssistente.Frase.cs)
         }
@@ -79,6 +86,9 @@ namespace LencoDosNamorados
                 // Tocar numa zona vazia tira o foco de um campo de texto,
                 // e as setas do teclado voltam a mudar de passo
                 aba.MouseDown += (s, e) => tabPassos.Focus();
+
+                // Figuras bordadas do lenço nos cantos (desenhadas por baixo dos botões)
+                FigurasFundo.Ligar(aba, MostrarFiguraCantoDireito);
             }
         }
 
@@ -105,6 +115,31 @@ namespace LencoDosNamorados
             botao.ForeColor = escolhido ? Color.White : Estilo.Vermelho;
             botao.FlatAppearance.BorderSize = escolhido ? 4 : 2;
             botao.FlatAppearance.MouseOverBackColor = escolhido ? Estilo.Vermelho : _corHover;
+
+            // Se o botão tem ícone, volta a desenhá-lo na cor do texto (branco ou vermelho)
+            string icone;
+            if (_iconeDoBotao.TryGetValue(botao, out icone))
+            {
+                Image antiga = botao.Image;
+                botao.Image = Icones.Criar(icone, TAM_ICONE_BOTAO, botao.ForeColor);
+                if (antiga != null) antiga.Dispose();
+            }
+        }
+
+        // ------------------------------------------------------------
+        //  ÍCONES nos botões (Teclado, Dedo, Reta, Inclinada, Limpar, Concluir)
+        //  O dicionário guarda: botão -> nome do ícone (ver a classe Icones)
+        // ------------------------------------------------------------
+        private const int TAM_ICONE_BOTAO = 30;
+        private readonly System.Collections.Generic.Dictionary<Button, string> _iconeDoBotao =
+            new System.Collections.Generic.Dictionary<Button, string>();
+
+        private void PorIcone(Button botao, string icone)
+        {
+            _iconeDoBotao[botao] = icone;
+            botao.TextImageRelation = TextImageRelation.ImageBeforeText;   // ícone à esquerda do texto
+            botao.ImageAlign = ContentAlignment.MiddleCenter;
+            botao.TextAlign = ContentAlignment.MiddleCenter;
         }
 
         // Título de cada passo (mesmo aspeto do título do Idioma)
@@ -112,8 +147,68 @@ namespace LencoDosNamorados
         {
             titulo.AutoSize = false;
             titulo.TextAlign = ContentAlignment.MiddleCenter;
-            titulo.Font = Estilo.FonteTitulo(22F);   // letra manuscrita do lenço
+            titulo.Font = Estilo.FonteTitulo(TAM_LETRA_TITULO);   // letra manuscrita do lenço
             titulo.ForeColor = Estilo.Vermelho;
+            titulo.BackColor = Color.Transparent;   // deixa ver as figuras do fundo
+        }
+
+        // ------------------------------------------------------------
+        //  Ajustar a letra de TODOS os títulos.
+        //  IMPORTANTE: não mudar a letra dentro do evento Resize!
+        //  O Windows ainda está a "arrumar" a página nesse momento e, se a letra
+        //  muda a meio, a largura do título fica errada (o título ficava espremido
+        //  no canto). Por isso pedimos com BeginInvoke: "faz isto quando acabares".
+        // ------------------------------------------------------------
+        private bool _ajusteTitulosPendente = false;
+
+        private void PedirAjusteTitulos()
+        {
+            if (!IsHandleCreated || _ajusteTitulosPendente) return;
+            _ajusteTitulosPendente = true;
+
+            BeginInvoke(new Action(() =>
+            {
+                _ajusteTitulosPendente = false;
+                Label[] titulos = { lblIdioma, lblModelo, lblTexto, lblAssinatura,
+                                    lblPrevisualizacao, lblExportar, _lblEmailTitulo };
+                foreach (Label titulo in titulos)
+                    if (titulo != null) AjustarLetraTitulo(titulo);
+            }));
+        }
+
+        // Títulos grandes, mas SEMPRE numa só linha:
+        // começa no tamanho máximo e vai diminuindo até o texto caber na largura.
+        // (Ex.: "Escolha o idioma" fica grande; "Quer receber o postal por email?" encolhe um pouco.)
+        // "maximo" = tamanho de partida (os títulos dos passos usam TAM_LETRA_TITULO)
+        private void AjustarLetraTitulo(Label titulo, float maximo = TAM_LETRA_TITULO)
+        {
+            if (titulo.Width < 50 || string.IsNullOrEmpty(titulo.Text)) return;
+
+            float tamanho = maximo;
+            while (tamanho > 18F)
+            {
+                using (Font teste = Estilo.FonteTitulo(tamanho))
+                {
+                    Size medida = TextRenderer.MeasureText(titulo.Text, teste);
+                    if (medida.Width <= titulo.Width - 20 && medida.Height <= titulo.Height - 6) break;   // folga para as "pernas" das letras
+                }
+                tamanho -= 2F;
+            }
+
+            // Só troca a letra se o tamanho mudou (evita trabalho a mais)
+            if (Math.Abs(titulo.Font.Size - tamanho) > 0.1f)
+            {
+                Font antiga = titulo.Font;
+                titulo.Font = Estilo.FonteTitulo(tamanho);
+                antiga.Dispose();
+            }
+        }
+
+        // O canto superior DIREITO só leva figura nas abas onde a miniatura não aparece
+        // (Idioma e Modelo). Nas outras, esse canto é da miniatura do lenço.
+        private bool MostrarFiguraCantoDireito(TabPage aba)
+        {
+            return aba == tabIdioma || aba == tabModelo;
         }
 
         // ============================================================
@@ -210,12 +305,15 @@ namespace LencoDosNamorados
         // (chamado quando a janela muda de tamanho e quando se muda de passo)
         private void PosicionarPassosNovos()
         {
+            PedirAjusteTitulos();   // letra dos títulos (depois de o Windows arrumar a página)
             PosicionarMiniatura();
             PosicionarPassoModelo();
             PosicionarPassoFrase();
             PosicionarPassoAssinatura();
             PosicionarPassoPrevisualizacao();
+            PosicionarPassoEmail();
             PosicionarPassoExportar();
+            PosicionarBotaoTerminar();
         }
 
         // Volta a desenhar todos os lenços (miniatura e versões grandes)
@@ -259,7 +357,7 @@ namespace LencoDosNamorados
             if (_cartoesModelo == null) return;
 
             Rectangle area = AreaUtil(tabModelo, false);
-            const int altTitulo = 56;
+            const int altTitulo = ALT_TITULO;
             const int espaco = 24;
 
             // o maior cartão quadrado que cabe 2 vezes na largura e na altura
@@ -323,7 +421,7 @@ namespace LencoDosNamorados
             _lblNome.BorderStyle = BorderStyle.FixedSingle;
             _lblNome.ForeColor = Estilo.Vermelho;
             _lblNome.TextAlign = ContentAlignment.MiddleCenter;
-            _lblNome.Font = new Font(DesenhoLenco.FamiliaAssinatura(), 24F);
+            _lblNome.Font = new Font(DesenhoLenco.FamiliaAssinatura(), 32F);   // caixa de texto maior
             _lblNome.Text = "|";
 
             // c) Teclado virtual
@@ -359,6 +457,16 @@ namespace LencoDosNamorados
 
             _btnConcluir = CriarBotaoGrande();
             _btnConcluir.Click += BtnConcluir_Click;
+
+            // Ícones dos botões (desenhados na classe Icones, em ControlosToque.cs)
+            PorIcone(_btnTeclado, "teclado");
+            PorIcone(_btnDedo, "dedo");
+            PorIcone(_btnReta, "reta");
+            PorIcone(_btnInclinada, "inclinada");
+            PorIcone(_btnLimpar, "limpar");
+            PorIcone(_btnConcluir, "concluir");
+
+            MarcarBotao(_btnLimpar, false);    // desenha o ícone do Limpar
             MarcarBotao(_btnConcluir, true);   // botão principal: sempre vermelho
 
             // g) Aviso quando se carrega em Concluir sem nome
@@ -389,6 +497,9 @@ namespace LencoDosNamorados
         //   zona de escrita (nome + teclado  OU  área de desenho)
         //   aviso
         //   [ Reta ] [ Inclinada ]   [ Limpar ] [ Concluir ]
+        // Largura máxima do teclado virtual (antes ficava preso aos 1100 dos outros controlos)
+        private const int LARGURA_MAX_TECLADO = 1600;
+
         private void PosicionarPassoAssinatura()
         {
             if (_teclado == null) return;
@@ -397,7 +508,7 @@ namespace LencoDosNamorados
             int largura = Math.Min(area.Width, 1100);
             int x = area.X + (area.Width - largura) / 2;
 
-            const int altTitulo = 50;
+            const int altTitulo = ALT_TITULO;
             const int altBotao = 72;
             const int altAviso = 32;
             const int espaco = 12;
@@ -420,9 +531,21 @@ namespace LencoDosNamorados
             y += altBotao + espaco;
 
             // zona de escrita
-            int altNome = Math.Max(56, altEscrita / 6);
+            // Caixa do nome grande (para a letra de 32 caber), mas não demasiado alta,
+            // para o teclado (que agora é mais largo) ter espaço para as teclas
+            int altNome = Math.Max(72, altEscrita / 6);
             _lblNome.SetBounds(x, y, largura, altNome);
-            _teclado.SetBounds(x, y + altNome + espaco, largura, altEscrita - altNome - espaco);
+
+            // TECLADO MAIOR: o teclado já fica abaixo da miniatura do canto,
+            // por isso pode usar quase toda a largura da aba (até LARGURA_MAX_TECLADO).
+            // Se o ecrã for muito baixo e o teclado ficasse ao lado da miniatura,
+            // usa a largura normal dos outros controlos.
+            int topoTeclado = y + altNome + espaco;
+            int largTeclado = largura;
+            if (topoTeclado > TamanhoMiniatura() + 8)
+                largTeclado = Math.Max(largura, Math.Min(tabAssinatura.ClientSize.Width - 40, LARGURA_MAX_TECLADO));
+            int xTeclado = x + (largura - largTeclado) / 2;   // continua centrado
+            _teclado.SetBounds(xTeclado, topoTeclado, largTeclado, altEscrita - altNome - espaco);
             _areaDesenho.SetBounds(x, y, largura, altEscrita);
             y += altEscrita + espaco;
 
@@ -542,7 +665,7 @@ namespace LencoDosNamorados
 
             // Botão para gerar o QR Code
             _btnGerarQrcode = CriarBotaoGrande();
-            _btnGerarQrcode.Text = "Gerar QR Code";
+            // (o texto vem do Idioma.cs: "btn_gerar_qr", ver AplicarIdiomaPassos)
             _btnGerarQrcode.Click += BtnGerarQrcode_Click;
             tabExportar.Controls.Add(_btnGerarQrcode);
 
@@ -553,7 +676,7 @@ namespace LencoDosNamorados
             if (_lencoPrevisualizacao == null) return;
 
             Rectangle area = AreaUtil(tabPrevisualizacao, true);
-            const int altTitulo = 56;
+            const int altTitulo = ALT_TITULO;
 
             int lado = Math.Max(100, Math.Min(area.Width, area.Height - altTitulo));
             int y = area.Y + Math.Max(0, (area.Height - altTitulo - lado) / 2);
@@ -589,7 +712,7 @@ namespace LencoDosNamorados
             if (_lencoExportar == null) return;
 
             Rectangle area = AreaUtil(tabExportar, true);
-            const int altTitulo = 56;
+            const int altTitulo = ALT_TITULO;
             int margem = 20;
             int ladoQr = Math.Max(110, Math.Min(180, area.Width / 4));
             int ladoLenco = Math.Max(100, Math.Min(area.Height - altTitulo - 90, area.Width - ladoQr - 3 * margem));
@@ -603,7 +726,8 @@ namespace LencoDosNamorados
             lblExportar.SetBounds(xInicio, Math.Max(area.Y, yLenco - altTitulo), ladoLenco, altTitulo);
             _lencoExportar.SetBounds(xInicio, yLenco, ladoLenco, ladoLenco);
             _pictureBoxQrcode.SetBounds(xInicio + ladoLenco + margem, topo + 20, ladoQr, ladoQr);
-            _btnGerarQrcode.SetBounds(xInicio + ladoLenco + margem - 10, topo + ladoQr + 35, ladoQr + 20, 55);
+            // Botão mais alto: o texto cabe em 2 linhas nos idiomas com palavras compridas
+            _btnGerarQrcode.SetBounds(xInicio + ladoLenco + margem - 10, topo + ladoQr + 35, ladoQr + 20, 84);
         }
 
         // ============================================================
@@ -622,6 +746,7 @@ namespace LencoDosNamorados
                 case PASSO_MENSAGEM: return _postal.FraseIndice >= 0;   // já escolheu uma frase
                 case PASSO_ASSINATURA: return _postal.AssinaturaFeita;
                 case PASSO_PREVISUALIZACAO: return true;
+                case PASSO_EMAIL: return true;      // o email é OPCIONAL: pode sempre avançar
                 default: return false;              // Exportar é o último
             }
         }
@@ -635,6 +760,9 @@ namespace LencoDosNamorados
 
             _postal.Idioma = Idioma.Atual;
             AplicarIdiomaFrase();   // título e frases do passo 3
+            AplicarIdiomaEmail();   // textos do passo Email
+            AplicarIdiomaFim();     // botão Terminar e ecrã final
+            PedirAjusteTitulos();   // os títulos mudaram de texto: ajustar a letra
 
             tabAssinatura.Text = Idioma.T("aba_assinatura");
             lblAssinatura.Text = Idioma.T("lbl_assinatura");
@@ -653,6 +781,7 @@ namespace LencoDosNamorados
             _btnInclinada.Text = Idioma.T("assin_inclinada");
             _btnLimpar.Text = Idioma.T("btn_limpar");
             _btnConcluir.Text = Idioma.T("btn_concluir");
+            _btnGerarQrcode.Text = Idioma.T("btn_gerar_qr");
             _areaDesenho.Dica = Idioma.T("assin_dica_dedo");
             _teclado.AtualizarTextos(Idioma.T("tecla_espaco"), Idioma.T("tecla_apagar"));
             if (_lblAviso.Visible) _lblAviso.Text = Idioma.T("assin_vazia");

@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Conta de email da feira (senha!) - nunca enviar para o GitHub
+Email.secreto.config

@@ -68,7 +68,7 @@ namespace LencoDosNamorados
             // "true": deixa espaço para a miniatura do canto, dos dois lados
             Rectangle area = AreaUtil(tabMensagem, true);
 
-            const int altTitulo = 56;
+            const int altTitulo = ALT_TITULO;
             const int espaco = 18;
 
             // Botões altos (bons para o dedo), mas que caibam todos no ecrã

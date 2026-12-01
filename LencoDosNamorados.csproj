@@ -37,6 +37,7 @@
       <HintPath>packages\QRCoder.1.8.1\lib\net40\QRCoder.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -59,6 +60,8 @@
     <Compile Include="QRcode.cs" />
     <Compile Include="DesenhoLenco.cs" />
     <Compile Include="ControlosToque.cs" />
+    <Compile Include="FigurasFundo.cs" />
+    <Compile Include="EmailPostal.cs" />
     <Compile Include="Idioma.cs" />
     <Compile Include="Tela.cs" />
     <Compile Include="FundoVideo.cs">
@@ -84,6 +87,14 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormAssistente.Frase.cs">
+      <DependentUpon>FormAssistente.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormAssistente.Email.cs">
+      <DependentUpon>FormAssistente.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormAssistente.Fim.cs">
       <DependentUpon>FormAssistente.cs</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
@@ -140,7 +151,17 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Figuras\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <None Include="App.config" />
+    <None Include="Email.secreto.exemplo.config" />
+    <!-- Conta de email da feira (só existe nos computadores da equipa; o Git ignora-o) -->
+    <None Include="Email.secreto.config" Condition="Exists('Email.secreto.config')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -11,8 +11,14 @@ namespace LencoDosNamorados
     // Navegação com SETAS desenhadas nas laterais (estilo carrossel):
     //   seta esquerda = voltar     seta direita = avançar
     // Também dá para usar as setas do teclado (← e →).
-    public partial class FormAssistente : Form
+    public partial class FormAssistente : Form, IMessageFilter
     {
+        // Temporizador que devolve a aplicação à tela inicial após inatividade.
+        // O temporizador só funciona na última página (lenço final + QR Code).
+        private const int TEMPO_INATIVIDADE_MS = 60000; // 60 segundos
+        private readonly System.Windows.Forms.Timer _timerInatividade;
+        private bool _filtroMensagensAtivo = false;
+
         // Truque: o TabControl só pode mudar de aba quando for pelas NOSSAS setas.
         private bool _mudandoPorBotao = false;
 
@@ -59,11 +65,28 @@ namespace LencoDosNamorados
         private const int AltBandeira = 140;
         private const int AltFila = 260;
 
+        // Raio dos cantos arredondados das bandeiras (em píxeis)
+        private const int RaioCantoBandeira = 18;
+
+        // Raio dos cantos arredondados dos cartões (o quadrado vermelho à volta de cada bandeira)
+        private const int RaioCantoCartao = 16;
+
+        // Opção do passo Idioma: mostrar os nomes dos países por baixo das bandeiras?
+        // true  = bandeira + nome      false = só a bandeira
+        private bool _mostrarNomes = true;
+        private Button _btnComNomes, _btnSoBandeiras;
+
         private readonly Color _corHover = Color.FromArgb(250, 232, 235);
 
         public FormAssistente()
         {
             InitializeComponent();
+
+            // Temporizador de inatividade (60 segundos)
+            _timerInatividade = new System.Windows.Forms.Timer();
+            _timerInatividade.Interval = TEMPO_INATIVIDADE_MS;
+            _timerInatividade.Tick += TimerInatividade_Tick;
+            this.FormClosed += FormAssistente_FormClosed;
 
             // Visual do Lenço dos Namorados: fundo de linho + borda vermelha em festões
             this.BackColor = Estilo.Linho;
@@ -175,10 +198,11 @@ namespace LencoDosNamorados
 
             lblIdioma.AutoSize = false;
             lblIdioma.Dock = DockStyle.Top;
-            lblIdioma.Height = 64;
+            lblIdioma.Height = ALT_TITULO;                          // título maior (igual aos outros passos)
             lblIdioma.TextAlign = ContentAlignment.MiddleCenter;   // centrado, como os outros títulos
-            lblIdioma.Font = Estilo.FonteTitulo(22F);               // letra manuscrita do lenço
+            lblIdioma.Font = Estilo.FonteTitulo(TAM_LETRA_TITULO);  // letra manuscrita do lenço
             lblIdioma.ForeColor = Estilo.Vermelho;
+            lblIdioma.BackColor = Color.Transparent;                // deixa ver as figuras do fundo
             tabIdioma.Padding = new Padding(10);
 
             TableLayoutPanel grelha = new TableLayoutPanel();
@@ -211,17 +235,70 @@ namespace LencoDosNamorados
                 botao.Cursor = Cursors.Hand;
                 botao.Click += BotaoIdioma_Click;
 
+                // Cartão com os cantos redondos: somos nós que o desenhamos
+                botao.Paint += DesenharCartaoBandeira;
+                botao.MouseEnter += (s, e) => botao.Invalidate();   // redesenha com a cor de "hover"
+                botao.MouseLeave += (s, e) => botao.Invalidate();
+
                 grelha.Controls.Add(botao, i % 5, i / 5);
                 _botoesIdioma[i] = botao;
             }
 
             painelScroll.Controls.Add(grelha);
+
+            // Barra com a opção [ Com nomes ] [ Só bandeiras ], por baixo do título
+            Panel barraNomes = CriarBarraNomes();
+            tabIdioma.Controls.Add(barraNomes);
+            barraNomes.BringToFront();
+
             tabIdioma.Controls.Add(painelScroll);
             painelScroll.BringToFront();
+            // Ordem de cima para baixo: título, barra dos nomes, bandeiras
 
             painelScroll.MouseEnter += (s, e) => painelScroll.Focus();
             foreach (Button b in _botoesIdioma)
                 b.MouseEnter += (s, e) => painelScroll.Focus();
+        }
+
+        // ------------------------------------------------------------
+        //  Barra com os dois botões: [ Com nomes ] [ Só bandeiras ]
+        //  Funciona como os botões Reta/Inclinada: o escolhido fica vermelho.
+        // ------------------------------------------------------------
+        private Panel CriarBarraNomes()
+        {
+            Panel barra = new Panel();
+            barra.Dock = DockStyle.Top;
+            barra.Height = 80;
+            barra.BackColor = Color.Transparent;
+
+            _btnComNomes = CriarBotaoGrande();       // mesmo estilo dos outros botões
+            _btnSoBandeiras = CriarBotaoGrande();
+            _btnComNomes.Click += (s, e) => MudarMostrarNomes(true);
+            _btnSoBandeiras.Click += (s, e) => MudarMostrarNomes(false);
+
+            barra.Controls.Add(_btnComNomes);
+            barra.Controls.Add(_btnSoBandeiras);
+
+            // Os dois botões ficam lado a lado, no meio da barra
+            barra.Resize += (s, e) =>
+            {
+                const int largBotao = 280;
+                const int altBotao = 60;
+                const int espaco = 12;
+                int x = (barra.ClientSize.Width - (2 * largBotao + espaco)) / 2;
+                int y = (barra.ClientSize.Height - altBotao) / 2;
+                _btnComNomes.SetBounds(x, y, largBotao, altBotao);
+                _btnSoBandeiras.SetBounds(x + largBotao + espaco, y, largBotao, altBotao);
+            };
+
+            return barra;
+        }
+
+        // true = mostra os nomes por baixo das bandeiras; false = só bandeiras
+        private void MudarMostrarNomes(bool mostrar)
+        {
+            _mostrarNomes = mostrar;
+            AplicarIdioma();   // volta a escrever (ou apagar) os nomes nos botões
         }
 
         // Procura a imagem na pasta Bandeiras (ao lado do programa ou do projeto)
@@ -239,42 +316,132 @@ namespace LencoDosNamorados
             return null;
         }
 
-        // Usa o PNG; se não existir, desenha a bandeira com código
+        // Usa o PNG; se não existir, desenha a bandeira com código.
+        // A bandeira fica com os CANTOS ARREDONDADOS.
+        // Como se faz (analogia: cortar com um molde de bolachas):
+        //   1) desenhamos a bandeira normal (retangular) numa imagem à parte;
+        //   2) "pintamos" um retângulo de cantos redondos usando essa imagem como tinta;
+        //   3) o que fica fora dos cantos fica transparente.
         private Image CarregarBandeira(string nome, int largura, int altura)
         {
-            Bitmap imagem = new Bitmap(largura, altura);
+            Bitmap imagem = new Bitmap(largura, altura);   // começa transparente
 
-            using (Graphics g = Graphics.FromImage(imagem))
+            // a) Onde fica a bandeira dentro da imagem (centrada)
+            string caminho = EncontrarBandeira(nome);
+            Image original = caminho != null ? Image.FromFile(caminho) : null;
+            Rectangle area;
+
+            if (original != null)
             {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                Rectangle area;
+                float escala = Math.Min((float)largura / original.Width, (float)altura / original.Height);
+                int wi = (int)(original.Width * escala);
+                int hi = (int)(original.Height * escala);
+                area = new Rectangle((largura - wi) / 2, (altura - hi) / 2, wi, hi);
+            }
+            else
+            {
+                int w = largura;
+                int h = largura * 2 / 3;
+                if (h > altura) { h = altura; w = altura * 3 / 2; }
+                area = new Rectangle((largura - w) / 2, (altura - h) / 2, w, h);
+            }
 
-                string caminho = EncontrarBandeira(nome);
-                if (caminho != null)
+            // b) Desenha a bandeira retangular numa imagem à parte, do tamanho certo
+            using (Bitmap retangular = new Bitmap(area.Width, area.Height))
+            {
+                using (Graphics gb = Graphics.FromImage(retangular))
                 {
-                    using (Image original = Image.FromFile(caminho))
-                    {
-                        float escala = Math.Min((float)largura / original.Width, (float)altura / original.Height);
-                        int wi = (int)(original.Width * escala);
-                        int hi = (int)(original.Height * escala);
-                        area = new Rectangle((largura - wi) / 2, (altura - hi) / 2, wi, hi);
-                        g.DrawImage(original, area);
-                    }
-                }
-                else
-                {
-                    int w = largura;
-                    int h = largura * 2 / 3;
-                    if (h > altura) { h = altura; w = altura * 3 / 2; }
-                    area = new Rectangle((largura - w) / 2, (altura - h) / 2, w, h);
-                    DesenharBandeira(g, nome, area);
-                }
+                    gb.SmoothingMode = SmoothingMode.AntiAlias;
+                    gb.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    Rectangle tudo = new Rectangle(0, 0, area.Width, area.Height);
 
+                    if (original != null) gb.DrawImage(original, tudo);
+                    else DesenharBandeira(gb, nome, tudo);
+                }
+                if (original != null) original.Dispose();
+
+                // c) Recorta com os cantos redondos e põe uma borda fina cinzenta
+                using (Graphics g = Graphics.FromImage(imagem))
+                using (GraphicsPath forma = RetanguloArredondado(area, RaioCantoBandeira))
+                using (TextureBrush tinta = new TextureBrush(retangular))
                 using (Pen caneta = new Pen(Color.FromArgb(170, 170, 170)))
-                    g.DrawRectangle(caneta, area.X, area.Y, area.Width - 1, area.Height - 1);
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;   // cantos suaves, sem "escadinhas"
+                    tinta.TranslateTransform(area.X, area.Y);    // a "tinta" começa no canto da bandeira
+                    g.FillPath(tinta, forma);
+                    g.DrawPath(caneta, forma);
+                }
             }
             return imagem;
+        }
+
+        // ------------------------------------------------------------
+        //  Desenha o cartão de cada bandeira com os CANTOS REDONDOS.
+        //  O Windows desenha os botões sempre quadrados, por isso:
+        //    1) apagamos o desenho normal com a cor do fundo (linho);
+        //    2) desenhamos o cartão redondo (fundo + borda vermelha);
+        //    3) desenhamos a bandeira e, se houver, o nome por baixo.
+        //  As cores e a grossura da borda continuam a vir do AplicarIdioma().
+        // ------------------------------------------------------------
+        private void DesenharCartaoBandeira(object sender, PaintEventArgs e)
+        {
+            Button botao = (Button)sender;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;   // curvas suaves
+
+            // 1) Apaga o botão quadrado
+            g.Clear(Estilo.Linho);
+
+            // 2) Fundo: cor normal, ou cor de "hover" se o rato estiver por cima
+            bool sobRato = botao.ClientRectangle.Contains(botao.PointToClient(Cursor.Position));
+            Color fundo = sobRato ? botao.FlatAppearance.MouseOverBackColor : botao.BackColor;
+
+            int borda = botao.FlatAppearance.BorderSize;   // 2 normal, 4 escolhido
+            Rectangle r = new Rectangle(borda / 2, borda / 2, botao.Width - borda, botao.Height - borda);
+
+            using (GraphicsPath forma = RetanguloArredondado(r, RaioCantoCartao))
+            using (SolidBrush pincel = new SolidBrush(fundo))
+            using (Pen caneta = new Pen(Estilo.Vermelho, borda))
+            {
+                g.FillPath(pincel, forma);
+                g.DrawPath(caneta, forma);
+            }
+
+            // 3) Bandeira + nome por baixo, tudo centrado
+            Image imagem = botao.Image;
+            if (imagem == null) return;
+
+            bool temTexto = botao.Text.Length > 0;
+            Size tamTexto = temTexto ? TextRenderer.MeasureText(botao.Text, botao.Font) : Size.Empty;
+            int espaco = temTexto ? 6 : 0;
+            int alturaBloco = imagem.Height + espaco + tamTexto.Height;
+            int y = (botao.Height - alturaBloco) / 2;
+
+            g.DrawImage(imagem, (botao.Width - imagem.Width) / 2, y, imagem.Width, imagem.Height);
+
+            if (temTexto)
+            {
+                Rectangle zonaTexto = new Rectangle(0, y + imagem.Height + espaco, botao.Width, tamTexto.Height);
+                TextRenderer.DrawText(g, botao.Text, botao.Font, zonaTexto, botao.ForeColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
+        }
+
+        // Caminho de um retângulo com os 4 cantos redondos (cada canto é um quarto de círculo)
+        private static GraphicsPath RetanguloArredondado(Rectangle r, int raio)
+        {
+            int d = raio * 2;   // diâmetro do círculo de cada canto
+            // o retângulo vai até Right-1 / Bottom-1 para a borda não ficar cortada
+            int direita = r.Right - 1;
+            int baixo = r.Bottom - 1;
+
+            GraphicsPath caminho = new GraphicsPath();
+            caminho.AddArc(r.X, r.Y, d, d, 180, 90);                 // canto superior esquerdo
+            caminho.AddArc(direita - d, r.Y, d, d, 270, 90);         // canto superior direito
+            caminho.AddArc(direita - d, baixo - d, d, d, 0, 90);     // canto inferior direito
+            caminho.AddArc(r.X, baixo - d, d, d, 90, 90);            // canto inferior esquerdo
+            caminho.CloseFigure();
+            return caminho;
         }
 
         private static void DesenharBandeira(Graphics g, string nome, Rectangle r)
@@ -519,13 +686,19 @@ namespace LencoDosNamorados
             for (int i = 0; i < _botoesIdioma.Length; i++)
             {
                 Button botao = _botoesIdioma[i];
-                botao.Text = nomes[i];
+                botao.Text = _mostrarNomes ? nomes[i] : "";   // sem nome = só a bandeira
                 bool escolhido = i == _escolhido;
                 botao.BackColor = escolhido ? Estilo.Vermelho : Color.White;
                 botao.ForeColor = escolhido ? Color.White : Estilo.Vermelho;
                 botao.FlatAppearance.BorderSize = escolhido ? 4 : 2;
                 botao.FlatAppearance.MouseOverBackColor = escolhido ? Estilo.Vermelho : _corHover;
             }
+
+            // Botões da opção dos nomes: texto traduzido + qual está escolhido
+            _btnComNomes.Text = Idioma.T("idioma_com_nomes");
+            _btnSoBandeiras.Text = Idioma.T("idioma_so_bandeiras");
+            MarcarBotao(_btnComNomes, _mostrarNomes);
+            MarcarBotao(_btnSoBandeiras, !_mostrarNomes);
 
             AplicarIdiomaPassos();   // textos dos passos novos
         }
@@ -586,11 +759,96 @@ namespace LencoDosNamorados
             AtualizarBotoes();
             AtualizarMiniatura();   // mostra/esconde a miniatura do lenço no canto
 
+            // O temporizador só fica ativo na última página (lenço + QR Code).
+            AtualizarTemporizadorInatividade();
+
             // Devolve o foco à navegação depois de mudar de página
             BeginInvoke(new Action(() =>
             {
                 tabPassos.Focus();
             }));
+        }
+
+        // ============================================================
+        //  INATIVIDADE
+        //  Na última página, se ninguém mexer durante 60 segundos,
+        //  o assistente fecha e volta a aparecer a tela inicial.
+        // ============================================================
+
+        // Ativa o temporizador apenas na página final e reinicia a contagem.
+        private void AtualizarTemporizadorInatividade()
+        {
+            if (tabPassos.SelectedIndex == PASSO_EXPORTAR)
+            {
+                if (!_filtroMensagensAtivo)
+                {
+                    Application.AddMessageFilter(this);
+                    _filtroMensagensAtivo = true;
+                }
+
+                _timerInatividade.Stop();
+                _timerInatividade.Start();
+            }
+            else
+            {
+                _timerInatividade.Stop();
+
+                if (_filtroMensagensAtivo)
+                {
+                    Application.RemoveMessageFilter(this);
+                    _filtroMensagensAtivo = false;
+                }
+            }
+        }
+
+        // Deteta movimento/cliques do rato, teclado e toque no ecrã.
+        // Ao existir atividade na página final, os 60 segundos recomeçam.
+        public bool PreFilterMessage(ref Message m)
+        {
+            if (IsDisposed || !IsHandleCreated || !Visible ||
+                tabPassos.SelectedIndex != PASSO_EXPORTAR)
+            {
+                return false;
+            }
+
+            int mensagem = m.Msg;
+            bool atividade =
+                mensagem == 0x0200 ||                         // WM_MOUSEMOVE
+                (mensagem >= 0x0201 && mensagem <= 0x020E) || // WM_LBUTTONDOWN até WM_XBUTTONDBLCLK
+                (mensagem >= 0x0100 && mensagem <= 0x0109) || // Mensagens de teclado
+                mensagem == 0x0240 ||                         // WM_TOUCH
+                (mensagem >= 0x0245 && mensagem <= 0x024F);   // Mensagens WM_POINTER
+
+            if (atividade)
+            {
+                _timerInatividade.Stop();
+                _timerInatividade.Start();
+            }
+
+            // Não bloqueia nem altera o processamento normal dos controlos.
+            return false;
+        }
+
+        // Quando o tempo termina, fecha o assistente.
+        // O Form1 volta a aparecer através do ShowDialog() já existente.
+        private void TimerInatividade_Tick(object sender, EventArgs e)
+        {
+            _timerInatividade.Stop();
+            this.Close();
+        }
+
+        // Liberta o temporizador e remove o filtro ao fechar o assistente.
+        private void FormAssistente_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            _timerInatividade.Stop();
+
+            if (_filtroMensagensAtivo)
+            {
+                Application.RemoveMessageFilter(this);
+                _filtroMensagensAtivo = false;
+            }
+
+            _timerInatividade.Dispose();
         }
 
         // No último passo a seta direita some: exportar vai ter um botão próprio dentro da aba Exportar
