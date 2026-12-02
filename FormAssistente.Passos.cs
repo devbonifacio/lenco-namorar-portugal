@@ -660,7 +660,7 @@ namespace LencoDosNamorados
             _pictureBoxQrcode.BackColor = Color.White;
             _pictureBoxQrcode.BorderStyle = BorderStyle.FixedSingle;
             _pictureBoxQrcode.SizeMode = PictureBoxSizeMode.Zoom;
-            _pictureBoxQrcode.Visible = false;
+            _pictureBoxQrcode.Visible = true;   // quadrado branco à espera do QR (ocupa o sítio grande)
             tabExportar.Controls.Add(_pictureBoxQrcode);
 
             // Botão para gerar o QR Code
@@ -707,6 +707,13 @@ namespace LencoDosNamorados
         }
 
         // Organiza o lenço, o QR Code e o botão no passo Exportar.
+        // Exportar: o QR Code fica GRANDE (à esquerda, com o título por cima)
+        // e o lenço fica PEQUENO (à direita), com os botões por baixo.
+        //
+        //        Título
+        //   [            ]   [lenço]
+        //   [  QR Code   ]   [Gerar QR]
+        //   [            ]   [Terminar]
         private void PosicionarPassoExportar()
         {
             if (_lencoExportar == null) return;
@@ -714,20 +721,24 @@ namespace LencoDosNamorados
             Rectangle area = AreaUtil(tabExportar, true);
             const int altTitulo = ALT_TITULO;
             int margem = 20;
-            int ladoQr = Math.Max(110, Math.Min(180, area.Width / 4));
-            int ladoLenco = Math.Max(100, Math.Min(area.Height - altTitulo - 90, area.Width - ladoQr - 3 * margem));
+            int ladoPequeno = Math.Max(120, Math.Min(220, area.Width / 4));    // lenço
+            int ladoGrande = Math.Max(100, Math.Min(area.Height - altTitulo - 90,
+                                                    area.Width - ladoPequeno - 3 * margem));   // QR Code
             int topo = area.Y + altTitulo;
-            int totalLargura = ladoLenco + margem + ladoQr;
+            int totalLargura = ladoGrande + margem + ladoPequeno;
             int xInicio = area.X + Math.Max(0, (area.Width - totalLargura) / 2);
 
-            int yLenco = topo + Math.Max(0, (area.Height - altTitulo - ladoLenco - 60) / 2);
+            int yGrande = topo + Math.Max(0, (area.Height - altTitulo - ladoGrande - 60) / 2);
 
-            // Título centrado por cima do lenço (mesma largura e logo acima dele)
-            lblExportar.SetBounds(xInicio, Math.Max(area.Y, yLenco - altTitulo), ladoLenco, altTitulo);
-            _lencoExportar.SetBounds(xInicio, yLenco, ladoLenco, ladoLenco);
-            _pictureBoxQrcode.SetBounds(xInicio + ladoLenco + margem, topo + 20, ladoQr, ladoQr);
+            // Título centrado por cima do QR Code (mesma largura e logo acima dele)
+            lblExportar.SetBounds(xInicio, Math.Max(area.Y, yGrande - altTitulo), ladoGrande, altTitulo);
+            _pictureBoxQrcode.SetBounds(xInicio, yGrande, ladoGrande, ladoGrande);
+
+            // Coluna da direita: lenço pequeno e, por baixo, os botões
+            int xDireita = xInicio + ladoGrande + margem;
+            _lencoExportar.SetBounds(xDireita, yGrande, ladoPequeno, ladoPequeno);
             // Botão mais alto: o texto cabe em 2 linhas nos idiomas com palavras compridas
-            _btnGerarQrcode.SetBounds(xInicio + ladoLenco + margem - 10, topo + ladoQr + 35, ladoQr + 20, 84);
+            _btnGerarQrcode.SetBounds(xDireita - 10, yGrande + ladoPequeno + 20, ladoPequeno + 20, 84);
         }
 
         // ============================================================
@@ -746,7 +757,7 @@ namespace LencoDosNamorados
                 case PASSO_MENSAGEM: return _postal.FraseIndice >= 0;   // já escolheu uma frase
                 case PASSO_ASSINATURA: return _postal.AssinaturaFeita;
                 case PASSO_PREVISUALIZACAO: return true;
-                case PASSO_EMAIL: return true;      // o email é OPCIONAL: pode sempre avançar
+                case PASSO_EMAIL: return _postal.Email.Length > 0;   // email OBRIGATÓRIO (confirmado com Enviar)
                 default: return false;              // Exportar é o último
             }
         }

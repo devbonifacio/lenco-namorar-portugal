@@ -75,5 +75,10 @@ namespace LencoDosNamorados
                 return AssinaturaTexto.Trim().Length > 0;
             }
         }
+
+        // ---------- Passo Email (obrigatório) ----------
+        // Email do visitante, guardado quando toca em "Enviar" com um email válido.
+        // Vazio = ainda não confirmou o email (a seta direita não aparece).
+        public string Email { get; set; } = "";
     }
 }

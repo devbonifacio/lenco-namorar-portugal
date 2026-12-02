@@ -5,9 +5,10 @@ using System.Windows.Forms;
 namespace LencoDosNamorados
 {
     // QUARTA parte do FormAssistente ("partial class"): o passo EMAIL.
-    // Fica entre a Pré-visualização e o Exportar, e é OPCIONAL:
-    //   - o visitante escreve o email com o teclado do ecrã e toca em "Enviar";
-    //   - ou toca em "Saltar" (ou na seta direita) e segue sem email.
+    // Fica entre a Pré-visualização e o Exportar, e é OBRIGATÓRIO:
+    //   o visitante escreve o email com o teclado do ecrã e toca em "Enviar".
+    //   Só com um email válido é que a aplicação avança para o Exportar.
+    //   O email fica guardado no Postal (_postal.Email).
     //
     // A aba é criada aqui em código (e não no Designer), por isso o Designer
     // do FormAssistente continua igual.
@@ -16,7 +17,7 @@ namespace LencoDosNamorados
         private TabPage tabEmail;
         private Label _lblEmailTitulo, _lblEmailCaixa, _lblEmailEstado;
         private TecladoVirtual _tecladoEmail;
-        private Button _btnSaltarEmail, _btnEnviarEmail;
+        private Button _btnEnviarEmail;
         private bool _aEnviar = false;   // impede enviar duas vezes seguidas
 
         // Cor do texto de exemplo (cinzento) e da mensagem de sucesso (verde)
@@ -59,6 +60,13 @@ namespace LencoDosNamorados
             {
                 _lblEmailEstado.Text = "";   // ao escrever, apaga avisos antigos
                 MostrarEmailNaCaixa();
+
+                // Se mudar o email depois de confirmar, tem de tocar outra vez em "Enviar"
+                if (_postal.Email.Length > 0)
+                {
+                    _postal.Email = "";
+                    AtualizarBotoes();   // a seta direita volta a esconder-se
+                }
             };
 
             // Mensagens: email inválido, a enviar, enviado, erro...
@@ -68,10 +76,7 @@ namespace LencoDosNamorados
             _lblEmailEstado.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             _lblEmailEstado.BackColor = Color.Transparent;
 
-            // Botões: Saltar (branco) e Enviar (vermelho, é o principal)
-            _btnSaltarEmail = CriarBotaoGrande();
-            _btnSaltarEmail.Click += (s, e) => IrParaPasso(PASSO_EXPORTAR);
-
+            // Botão Enviar (vermelho, é o principal)
             _btnEnviarEmail = CriarBotaoGrande();
             MarcarBotao(_btnEnviarEmail, true);
             _btnEnviarEmail.Click += BtnEnviarEmail_Click;
@@ -79,7 +84,7 @@ namespace LencoDosNamorados
             tabEmail.Controls.AddRange(new Control[]
             {
                 _lblEmailTitulo, _lblEmailCaixa, _tecladoEmail, _lblEmailEstado,
-                _btnSaltarEmail, _btnEnviarEmail
+                _btnEnviarEmail
             });
 
             tabEmail.Resize += (s, e) => PosicionarPassoEmail();
@@ -92,7 +97,7 @@ namespace LencoDosNamorados
         //    [        caixa do email        ]
         //    [          teclado             ]
         //    mensagem
-        //    [ Saltar ]          [ Enviar ]
+        //           [ Enviar ]
         // ============================================================
         private void PosicionarPassoEmail()
         {
@@ -126,9 +131,8 @@ namespace LencoDosNamorados
             _lblEmailEstado.SetBounds(x, y, largura, altEstado);
             y += altEstado + espaco;
 
-            int meia = (largura - espaco) / 2;
-            _btnSaltarEmail.SetBounds(x, y, meia, altBotao);
-            _btnEnviarEmail.SetBounds(x + meia + espaco, y, meia, altBotao);
+            int largBotao = Math.Min(largura, 480);
+            _btnEnviarEmail.SetBounds(x + (largura - largBotao) / 2, y, largBotao, altBotao);
         }
 
         // Mostra o email escrito (com cursor "|") ou, se estiver vazio, um exemplo a cinzento
@@ -170,33 +174,37 @@ namespace LencoDosNamorados
                 return;
             }
 
+            // Email válido: fica guardado no Postal e o passo conta como feito
+            _postal.Email = email;
+            AtualizarBotoes();   // a seta direita aparece
+
             if (!EmailPostal.Configurado())
             {
-                // Falta preencher a conta no App.config (ver EmailPostal.cs)
-                MostrarEstadoEmail("email_nao_configurado", false);
+                // A conta de envio ainda não está no Email.secreto.config:
+                // o email fica guardado e o visitante segue para o Exportar.
+                IrParaPasso(PASSO_EXPORTAR);
                 return;
             }
 
             _aEnviar = true;
             _btnEnviarEmail.Enabled = false;
-            _btnSaltarEmail.Enabled = false;
             MostrarEstadoEmail("email_a_enviar", true);
 
             try
             {
                 await EmailPostal.Enviar(email, _postal);
                 MostrarEstadoEmail("email_enviado", true);
+                IrParaPasso(PASSO_EXPORTAR);
             }
             catch (Exception)
             {
-                // Sem internet, servidor em baixo, senha errada... o visitante só precisa de saber que falhou
+                // Sem internet, servidor em baixo... avisa, mas deixa seguir (seta direita)
                 MostrarEstadoEmail("email_erro", false);
             }
             finally
             {
                 _aEnviar = false;
                 _btnEnviarEmail.Enabled = true;
-                _btnSaltarEmail.Enabled = true;
             }
         }
 
@@ -209,7 +217,6 @@ namespace LencoDosNamorados
 
             tabEmail.Text = Idioma.T("aba_email");
             _lblEmailTitulo.Text = Idioma.T("lbl_email");
-            _btnSaltarEmail.Text = Idioma.T("email_saltar");
             _btnEnviarEmail.Text = Idioma.T("email_enviar");
             _tecladoEmail.AtualizarTextos(Idioma.T("tecla_espaco"), Idioma.T("tecla_apagar"));
             _lblEmailEstado.Text = "";
