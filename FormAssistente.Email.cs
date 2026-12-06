@@ -38,8 +38,8 @@ namespace LencoDosNamorados
             // (dava "ArgumentOutOfRangeException: índice -1" ao mudar o texto da aba).
             // Solução: tirar o Exportar, juntar o Email e voltar a pôr o Exportar no fim.
             tabPassos.TabPages.Remove(tabExportar);
-            tabPassos.TabPages.Add(tabEmail);       // fica na posição 5 (PASSO_EMAIL)
-            tabPassos.TabPages.Add(tabExportar);    // fica na posição 6 (PASSO_EXPORTAR)
+            tabPassos.TabPages.Add(tabEmail);       // fica na posição PASSO_EMAIL
+            tabPassos.TabPages.Add(tabExportar);    // fica na posição PASSO_EXPORTAR (a última)
 
             // Título
             _lblEmailTitulo = new Label();

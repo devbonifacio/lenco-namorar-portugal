@@ -49,6 +49,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Escreva ou desenhe o seu nome primeiro" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Escolha uma frase" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "A preparar o seu QR Code…" },
+                    { "qr_erro", "Não foi possível criar o QR Code. Verifique a ligação à internet." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Desenho" },
+                    { "lbl_grafismo", "Escolha o desenho do lenço" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Terminar" },
                     { "fim_obrigado", "Obrigado pela visita!" },
@@ -109,6 +116,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Schreibe oder zeichne zuerst deinen Namen" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Wähle einen Spruch" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "Ihr QR-Code wird vorbereitet…" },
+                    { "qr_erro", "Der QR-Code konnte nicht erstellt werden. Bitte prüfen Sie die Internetverbindung." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Motiv" },
+                    { "lbl_grafismo", "Wähle das Motiv des Tuchs" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Beenden" },
                     { "fim_obrigado", "Danke für Ihren Besuch!" },
@@ -169,6 +183,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Écrivez ou dessinez d'abord votre nom" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Choisissez une phrase" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "Préparation de votre QR code…" },
+                    { "qr_erro", "Impossible de créer le QR code. Vérifiez la connexion Internet." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Motif" },
+                    { "lbl_grafismo", "Choisissez le motif du mouchoir" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Terminer" },
                     { "fim_obrigado", "Merci de votre visite !" },
@@ -229,6 +250,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Scrivi o disegna prima il tuo nome" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Scegli una frase" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "Stiamo preparando il tuo QR code…" },
+                    { "qr_erro", "Impossibile creare il QR code. Controlla la connessione a Internet." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Disegno" },
+                    { "lbl_grafismo", "Scegli il disegno del fazzoletto" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Termina" },
                     { "fim_obrigado", "Grazie per la visita!" },
@@ -289,6 +317,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Schrijf of teken eerst je naam" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Kies een zin" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "Uw QR-code wordt voorbereid…" },
+                    { "qr_erro", "De QR-code kon niet worden gemaakt. Controleer de internetverbinding." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Motief" },
+                    { "lbl_grafismo", "Kies het motief van de zakdoek" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Afronden" },
                     { "fim_obrigado", "Bedankt voor uw bezoek!" },
@@ -349,6 +384,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Escribe o dibuja primero tu nombre" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Elige una frase" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "Preparando su código QR…" },
+                    { "qr_erro", "No se pudo crear el código QR. Compruebe la conexión a internet." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Dibujo" },
+                    { "lbl_grafismo", "Elige el dibujo del pañuelo" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Terminar" },
                     { "fim_obrigado", "¡Gracias por su visita!" },
@@ -409,6 +451,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Write or draw your name first" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Choose a phrase" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "Preparing your QR code…" },
+                    { "qr_erro", "The QR code could not be created. Please check the internet connection." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Design" },
+                    { "lbl_grafismo", "Choose the handkerchief motif" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Finish" },
                     { "fim_obrigado", "Thank you for visiting!" },
@@ -469,6 +518,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "Kirjuta või joonista kõigepealt oma nimi" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "Vali lause" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "Teie QR-koodi valmistatakse ette…" },
+                    { "qr_erro", "QR-koodi ei õnnestunud luua. Kontrollige internetiühendust." },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "Muster" },
+                    { "lbl_grafismo", "Vali taskurätiku kujundus" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Lõpeta" },
                     { "fim_obrigado", "Aitäh külastuse eest!" },
@@ -529,6 +585,13 @@ namespace LencoDosNamorados
                     { "assin_vazia", "पहले अपना नाम लिखें या बनाएँ" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
                     { "lbl_frase", "एक वाक्य चुनें" },
+                    // QR Code (servidor CrisHome)
+                    { "qr_a_preparar", "आपका QR कोड तैयार हो रहा है…" },
+                    { "qr_erro", "QR कोड नहीं बन सका। कृपया इंटरनेट कनेक्शन जाँचें।" },
+                    { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Passo Grafismo
+                    { "aba_grafismo", "डिज़ाइन" },
+                    { "lbl_grafismo", "रूमाल का चित्र चुनें" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "समाप्त करें" },
                     { "fim_obrigado", "आने के लिए धन्यवाद!" },

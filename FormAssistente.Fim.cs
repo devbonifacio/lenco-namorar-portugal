@@ -104,8 +104,10 @@ namespace LencoDosNamorados
         {
             if (_btnTerminar == null || _btnGerarQrcode == null) return;
 
+            // O botão do QR Code está escondido (o QR é gerado sozinho):
+            // o Terminar fica NO LUGAR dele, logo ao lado/por baixo do lenço
             Rectangle qr = _btnGerarQrcode.Bounds;
-            _btnTerminar.SetBounds(qr.X, qr.Bottom + 16, qr.Width, qr.Height);
+            _btnTerminar.SetBounds(qr.X, qr.Y, qr.Width, qr.Height);
         }
 
         // ============================================================

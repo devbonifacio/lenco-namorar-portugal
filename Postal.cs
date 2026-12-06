@@ -80,5 +80,10 @@ namespace LencoDosNamorados
         // Email do visitante, guardado quando toca em "Enviar" com um email válido.
         // Vazio = ainda não confirmou o email (a seta direita não aparece).
         public string Email { get; set; } = "";
+
+        // ---------- Passo Grafismo ----------
+        // Número do grafismo escolhido (imagem da pasta Grafismos\Opcoes).
+        // -1 = ainda não escolheu (o lenço mostra a figura de origem, o coração com flores).
+        public int GrafismoIndice { get; set; } = -1;
     }
 }

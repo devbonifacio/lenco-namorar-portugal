@@ -1,0 +1,40 @@
+﻿GRAFISMOS DO LENÇO
+==================
+
+Estas imagens formam o lenço que aparece na aplicação (nos modelos, na miniatura,
+na pré-visualização, no ecrã de guardar e no ecrã final).
+
+Para MUDAR o aspeto do lenço, basta trocar uma imagem por outra com o MESMO NOME:
+
+  lenco_quadrado.png   O lenço quadrado: tecido, borda em festões e pontilhado.
+  lenco_losango.png    O lenço em losango.
+  figura.png           A figura de origem (o coração com as duas flores), usada
+                       nos cartões dos modelos e enquanto o visitante não escolhe.
+
+GRAFISMOS PARA O VISITANTE ESCOLHER (pasta Opcoes)
+--------------------------------------------------
+Cada imagem PNG da pasta "Opcoes" é um grafismo que o visitante pode escolher
+no passo "Escolha o desenho do lenço". O grafismo escolhido vai para o sítio
+da figura: em cima ou em baixo, conforme o modelo de lenço escolhido.
+
+  - Para ACRESCENTAR um grafismo: pôr mais um PNG na pasta Opcoes.
+  - Para TIRAR um grafismo: apagar o PNG.
+  - A ordem no ecrã é a ordem dos nomes (01_..., 02_..., 03_...).
+  - Até 4 grafismos ficam em 2 filas de 2; com mais, os cartões ficam mais pequenos.
+
+Regras para as imagens novas
+----------------------------
+1. Formato PNG com fundo TRANSPARENTE.
+2. lenco_quadrado.png e lenco_losango.png têm de ser QUADRADAS
+   (recomendado: 1200 x 1200 píxeis), com o lenço a ocupar a imagem toda.
+3. figura.png e as imagens da pasta Opcoes podem ter qualquer tamanho (o ideal é serem mais largas do que altas, ex.: 1000 x 400 píxeis,
+   porque o espaço da figura no lenço é largo e baixo).
+   A aplicação ajusta-a ao espaço sem a deformar.
+4. NÃO pôr texto nas imagens: a frase e a assinatura são escritas por cima
+   pela aplicação, no meio do lenço.
+5. Deixar o centro do lenço livre, para a frase e a assinatura se lerem bem.
+
+Depois de trocar as imagens, é preciso Recompilar no Visual Studio
+(as imagens são copiadas para junto do programa).
+
+Se uma imagem faltar, a aplicação desenha essa parte sozinha, como antes.

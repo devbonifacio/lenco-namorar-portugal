@@ -24,6 +24,11 @@ namespace LencoDosNamorados
 
         private const int TAM_SETA = 84;   // tamanho da área de cada seta (com espaço para a sombra)
 
+        // Botão "OK" da Pré-visualização (é a seta direita, maior e a pulsar)
+        private const int TAM_OK = 150;            // área do botão (com espaço para a onda)
+        private Timer _timerPulso;                 // faz a onda "respirar"
+        private float _fasePulso = 0f;             // 0 a 1: onde vai a onda
+
         // Estado de cada seta, para o efeito visual
         private Button _setaSobRato = null;     // seta com o rato por cima
         private Button _setaPressionada = null; // seta a ser clicada
@@ -153,6 +158,23 @@ namespace LencoDosNamorados
             int diametro = botao.Width - 2 * folga - 4;
             Rectangle circulo = new Rectangle(folga, folga, diametro, diametro);
 
+            // Botão OK (Pré-visualização): círculo no MEIO da área, com uma onda à volta
+            bool modoOk = botao == btnSeguinte && tabPassos.SelectedIndex == PASSO_PREVISUALIZACAO;
+            if (modoOk)
+            {
+                int d = (int)(botao.Width * (pressionada ? 0.58f : 0.62f));
+                circulo = new Rectangle((botao.Width - d) / 2, (botao.Height - d) / 2, d, d);
+
+                // A ONDA: um anel que cresce do círculo até à borda e vai desaparecendo
+                float raio0 = d / 2f;
+                float raioMax = botao.Width / 2f - 2;
+                float raio = raio0 + (raioMax - raio0) * _fasePulso;
+                int alfa = (int)(140 * (1f - _fasePulso));   // transparente no fim
+                float cx0 = botao.Width / 2f, cy0 = botao.Height / 2f;
+                using (SolidBrush onda = new SolidBrush(Color.FromArgb(alfa, Estilo.Vermelho)))
+                    g.FillEllipse(onda, cx0 - raio, cy0 - raio, raio * 2, raio * 2);
+            }
+
             if (!pressionada)
             {
                 using (SolidBrush sombra = new SolidBrush(Color.FromArgb(45, 0, 0, 0)))
@@ -169,6 +191,22 @@ namespace LencoDosNamorados
 
             float cx = circulo.X + circulo.Width / 2f;
             float cy = circulo.Y + circulo.Height / 2f;
+
+            // Na Pré-visualização, a seta direita vira o botão "OK"
+            // (a mesma bolinha vermelha, no mesmo sítio, mas com OK escrito)
+            if (modoOk)
+            {
+                using (Font letra = new Font("Segoe UI", circulo.Width * 0.36f, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (StringFormat centro = new StringFormat())
+                {
+                    centro.Alignment = StringAlignment.Center;
+                    centro.LineAlignment = StringAlignment.Center;
+                    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                    g.DrawString(Idioma.T("btn_ok"), letra, Brushes.White, circulo, centro);
+                }
+                return;
+            }
+
             float t = circulo.Width * 0.14f;
             float sentido = (botao == btnSeguinte) ? 1 : -1;
 
@@ -744,7 +782,7 @@ namespace LencoDosNamorados
                                 ClientSize.Height - 2 * margem - 8);
 
             btnAnterior.SetBounds(margem, meioAltura, TAM_SETA, TAM_SETA);
-            btnSeguinte.SetBounds(ClientSize.Width - margem - TAM_SETA, meioAltura, TAM_SETA, TAM_SETA);
+            PosicionarSetaDireita();
 
             PosicionarPassosNovos();   // miniatura e conteúdo centrado dos passos novos
         }
@@ -758,6 +796,10 @@ namespace LencoDosNamorados
 
             AtualizarBotoes();
             AtualizarMiniatura();   // mostra/esconde a miniatura do lenço no canto
+
+            // Passo final: o QR Code aparece logo, sem ter de tocar num botão
+            if (novoIndice == PASSO_EXPORTAR)
+                GerarQrCode();
 
             // O temporizador só fica ativo na última página (lenço + QR Code).
             AtualizarTemporizadorInatividade();
@@ -849,6 +891,7 @@ namespace LencoDosNamorados
             }
 
             _timerInatividade.Dispose();
+            if (_timerPulso != null) _timerPulso.Dispose();   // a onda do botão OK
         }
 
         // No último passo a seta direita some: exportar vai ter um botão próprio dentro da aba Exportar
@@ -857,6 +900,63 @@ namespace LencoDosNamorados
             bool ultimoPasso = tabPassos.SelectedIndex == tabPassos.TabCount - 1;
             // A seta direita só aparece se o passo atual já estiver feito
             btnSeguinte.Visible = !ultimoPasso && PassoConcluido(tabPassos.SelectedIndex);
+
+            // Na Pré-visualização a seta vira o botão OK: maior e a pulsar
+            PosicionarSetaDireita();
+            if (tabPassos.SelectedIndex == PASSO_PREVISUALIZACAO) IniciarPulso();
+            else PararPulso();
+            btnSeguinte.Invalidate();
+        }
+
+        // Seta direita: tamanho normal, ou maior quando é o botão OK.
+        // Fica sempre encostada à direita (sem tapar a borda) e a meio da altura.
+        private void PosicionarSetaDireita()
+        {
+            const int margem = 24;
+            bool modoOk = tabPassos.SelectedIndex == PASSO_PREVISUALIZACAO;
+            int tam = modoOk ? TAM_OK : TAM_SETA;
+            btnSeguinte.SetBounds(ClientSize.Width - margem - tam, (ClientSize.Height - tam) / 2, tam, tam);
+            btnSeguinte.BringToFront();   // por cima da aba (o botão OK é mais largo do que a margem)
+
+            // Botão OK: recortado em CÍRCULO. Um botão é sempre um retângulo e ia tapar
+            // o que está atrás (a linha da aba); com a "Region" só o círculo existe.
+            Region antiga = btnSeguinte.Region;
+            if (modoOk)
+            {
+                using (GraphicsPath circulo = new GraphicsPath())
+                {
+                    circulo.AddEllipse(0, 0, tam, tam);
+                    btnSeguinte.Region = new Region(circulo);
+                }
+            }
+            else
+            {
+                btnSeguinte.Region = null;   // seta normal: retângulo de sempre
+            }
+            if (antiga != null) antiga.Dispose();
+        }
+
+        // A onda: a cada 40 ms avança um bocadinho; ao chegar ao fim, recomeça
+        private void IniciarPulso()
+        {
+            if (_timerPulso == null)
+            {
+                _timerPulso = new Timer();
+                _timerPulso.Interval = 40;            // 25 imagens por segundo
+                _timerPulso.Tick += (s, e) =>
+                {
+                    _fasePulso += 0.025f;             // 1 onda a cada ~1,6 s
+                    if (_fasePulso >= 1f) _fasePulso = 0f;
+                    btnSeguinte.Invalidate();
+                };
+            }
+            _timerPulso.Start();
+        }
+
+        private void PararPulso()
+        {
+            if (_timerPulso != null) _timerPulso.Stop();
+            _fasePulso = 0f;
         }
 
         private void btnSeguinte_Click(object sender, EventArgs e)

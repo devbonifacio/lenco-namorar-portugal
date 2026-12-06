@@ -61,6 +61,9 @@
     <Compile Include="DesenhoLenco.cs" />
     <Compile Include="ControlosToque.cs" />
     <Compile Include="FigurasFundo.cs" />
+    <Compile Include="Grafismos.cs" />
+    <Compile Include="CrisHome.cs" />
+    <Compile Include="PdfSimples.cs" />
     <Compile Include="EmailPostal.cs" />
     <Compile Include="Idioma.cs" />
     <Compile Include="Tela.cs" />
@@ -91,6 +94,10 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormAssistente.Email.cs">
+      <DependentUpon>FormAssistente.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormAssistente.Grafismo.cs">
       <DependentUpon>FormAssistente.cs</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
@@ -152,6 +159,16 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Figuras\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Grafismos do lenço: trocar estas imagens muda o aspeto do lenço (ver Grafismos\LEIA-ME.txt) -->
+    <None Include="Grafismos\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Grafismos\Opcoes\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Grafismos\LEIA-ME.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

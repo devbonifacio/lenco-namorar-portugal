@@ -15,8 +15,26 @@ namespace LencoDosNamorados
 
         public event EventHandler ToqueNoFundo;
 
+        // Ecrã em pé (totem vertical)? E estamos a usar o vídeo vertical?
+        private bool _emPe;
+        private bool _videoVertical;
+
         public FundoVideo(string caminhoVideo)
         {
+            // EM PÉ: se existir a versão vertical do vídeo (mesmo nome + "_vertical"),
+            // usa essa. Ex.: Video_da_Tela_Inicial.mp4 -> Video_da_Tela_Inicial_vertical.mp4
+            _emPe = Tela.EmPe();   // totem vertical (ou o modo de teste --vertical)
+            if (_emPe)
+            {
+                string vertical = Path.Combine(Path.GetDirectoryName(caminhoVideo),
+                    Path.GetFileNameWithoutExtension(caminhoVideo) + "_vertical" + Path.GetExtension(caminhoVideo));
+                if (File.Exists(vertical))
+                {
+                    caminhoVideo = vertical;
+                    _videoVertical = true;
+                }
+            }
+
             Controls.Add(new FaixaBorda(DockStyle.Top));
             Controls.Add(new FaixaBorda(DockStyle.Bottom));
             Controls.Add(new FaixaBorda(DockStyle.Left));
@@ -46,8 +64,13 @@ namespace LencoDosNamorados
                 _video.UnloadedBehavior =
                     System.Windows.Controls.MediaState.Manual;
 
-                _video.Stretch =
-                    System.Windows.Media.Stretch.UniformToFill;
+                // O vídeo enche o ecrã (UniformToFill), EXCETO num caso:
+                // ecrã em pé sem o vídeo vertical -> o vídeo deitado ia ser cortado dos lados
+                // (perdiam-se as frases), por isso aparece INTEIRO, com faixas de linho.
+                bool mostrarInteiro = _emPe && !_videoVertical;
+                _video.Stretch = mostrarInteiro
+                    ? System.Windows.Media.Stretch.Uniform
+                    : System.Windows.Media.Stretch.UniformToFill;
 
                 _video.IsMuted = true;
                 _video.Source = new Uri(caminhoVideo, UriKind.Absolute);
@@ -64,6 +87,7 @@ namespace LencoDosNamorados
 
                 _host = new System.Windows.Forms.Integration.ElementHost();
                 _host.Dock = DockStyle.Fill;
+                _host.BackColor = Estilo.Linho;   // cor das faixas quando o vídeo não enche o ecrã
                 _host.Child = _video;
 
                 // Encaminhar o clique do vídeo para o formulário

@@ -12,11 +12,12 @@ namespace LencoDosNamorados
         // Números das abas (a ordem é a do TabControl)
         private const int PASSO_IDIOMA = 0;
         private const int PASSO_MODELO = 1;
-        private const int PASSO_MENSAGEM = 2;
-        private const int PASSO_ASSINATURA = 3;
-        private const int PASSO_PREVISUALIZACAO = 4;
-        private const int PASSO_EMAIL = 5;          // aba criada em código (FormAssistente.Email.cs)
-        private const int PASSO_EXPORTAR = 6;
+        private const int PASSO_GRAFISMO = 2;       // aba criada em código (FormAssistente.Grafismo.cs)
+        private const int PASSO_MENSAGEM = 3;
+        private const int PASSO_ASSINATURA = 4;
+        private const int PASSO_PREVISUALIZACAO = 5;
+        private const int PASSO_EMAIL = 6;          // aba criada em código (FormAssistente.Email.cs)
+        private const int PASSO_EXPORTAR = 7;
 
         // Tamanho dos títulos de TODOS os passos (aumentado a pedido do professor)
         private const int ALT_TITULO = 104;          // altura da "caixa" do título, em píxeis
@@ -49,12 +50,18 @@ namespace LencoDosNamorados
         private PictureBox _pictureBoxQrcode;
         private Button _btnGerarQrcode;
 
+        // QR Code com o servidor CrisHome (ver CrisHome.cs)
+        private Label _lblQrEstado;          // "A preparar o seu QR Code..." por cima do quadrado branco
+        private string _linkDescarga = "";   // o link que o servidor devolveu (envia-se só UMA vez)
+        private bool _qrAEnviar = false;     // evita enviar duas vezes ao mesmo tempo
+
         // ============================================================
         //  CRIAR TUDO (chamado uma vez, no construtor)
         // ============================================================
         private void CriarPassosNovos()
         {
-            CriarPassoEmail();   // passo 6: email (FormAssistente.Email.cs) – tem de ser antes do EsconderAbas
+            CriarPassoGrafismo(); // passo Grafismo (FormAssistente.Grafismo.cs) – antes do EsconderAbas
+            CriarPassoEmail();   // passo Email (FormAssistente.Email.cs) – tem de ser antes do EsconderAbas
             EsconderAbas();
             CriarMiniatura();
             CriarPassoModelo();
@@ -215,19 +222,40 @@ namespace LencoDosNamorados
         //  CENTRAR: a área útil de cada aba
         // ============================================================
 
+        // ECRÃ EM PÉ (vertical, como o totem da feira) ou DEITADO (horizontal)?
+        // O programa funciona nos dois: cada passo pergunta isto para se arrumar.
+        private bool EmPe()
+        {
+            return ClientSize.Height > ClientSize.Width;
+        }
+
         // Tamanho da miniatura do canto (acompanha o tamanho do ecrã)
+        //   deitado 1920x1080 -> 270 px (um quarto da ALTURA)
+        //   em pé   1080x1920 -> 270 px (um quarto da LARGURA)
         private int TamanhoMiniatura()
         {
-            return Math.Max(120, Math.Min(220, ClientSize.Height / 5));
+            int menorLado = Math.Min(ClientSize.Width, ClientSize.Height);
+            return Math.Max(150, Math.Min(300, menorLado / 4));
         }
 
         // Devolve a área onde o conteúdo da aba pode ficar.
-        // Se a miniatura aparece nesta aba, deixamos a mesma margem
-        // dos DOIS lados, para o conteúdo continuar centrado.
+        //   DEITADO: a miniatura está no canto direito, por isso deixamos a mesma
+        //            margem dos DOIS lados, para o conteúdo continuar centrado.
+        //   EM PÉ:   a largura é pouca, por isso a miniatura fica numa faixa EM CIMA
+        //            e o conteúdo usa a largura toda, por baixo dela.
         private Rectangle AreaUtil(TabPage aba, bool temMiniatura)
         {
-            int lateral = temMiniatura ? TamanhoMiniatura() + 20 : 20;
             Rectangle r = aba.ClientRectangle;
+
+            if (EmPe())
+            {
+                int topo = temMiniatura ? TamanhoMiniatura() + 10 : 12;
+                return new Rectangle(r.X + 20, r.Y + topo,
+                                     Math.Max(50, r.Width - 40),
+                                     Math.Max(50, r.Height - topo - 12));
+            }
+
+            int lateral = temMiniatura ? TamanhoMiniatura() + 20 : 20;
             return new Rectangle(r.X + lateral, r.Y + 12,
                                  Math.Max(50, r.Width - 2 * lateral),
                                  Math.Max(50, r.Height - 24));
@@ -251,6 +279,9 @@ namespace LencoDosNamorados
                 Control grelha = painel.Controls[0];
                 painel.Resize += (s, e) =>
                 {
+                    // Em pé: 2 colunas x 5 linhas; deitado: 5 colunas x 2 linhas
+                    ArrumarGrelhaBandeiras(grelha as TableLayoutPanel);
+
                     // vertical: espaço por cima = metade da altura que sobra
                     int sobraAltura = painel.ClientSize.Height - grelha.Height;
                     int cima = Math.Max(0, sobraAltura / 2);
@@ -263,6 +294,38 @@ namespace LencoDosNamorados
                     painel.Padding = new Padding(lado, cima, lado, 0);
                 };
             }
+        }
+
+        // Muda a grelha das bandeiras conforme o ecrã:
+        //   deitado: 5 colunas x 2 linhas (largo e baixo)
+        //   em pé:   2 colunas x 5 linhas (estreito e alto, bandeiras maiores)
+        // Só mexe quando a forma muda (não a cada redimensionar).
+        private void ArrumarGrelhaBandeiras(TableLayoutPanel grelha)
+        {
+            if (grelha == null || _botoesIdioma == null) return;
+
+            int colunas = EmPe() ? 2 : 5;
+            if (grelha.ColumnCount == colunas && grelha.ColumnStyles.Count == colunas) return;
+
+            int linhas = (_botoesIdioma.Length + colunas - 1) / colunas;   // 10 bandeiras / 2 = 5 linhas
+
+            grelha.SuspendLayout();
+            grelha.Controls.Clear();
+            grelha.ColumnStyles.Clear();
+            grelha.RowStyles.Clear();
+            grelha.ColumnCount = colunas;
+            grelha.RowCount = linhas;
+
+            for (int c = 0; c < colunas; c++)
+                grelha.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / colunas));
+            for (int l = 0; l < linhas; l++)
+                grelha.RowStyles.Add(new RowStyle(SizeType.Absolute, AltFila));
+
+            for (int i = 0; i < _botoesIdioma.Length; i++)
+                grelha.Controls.Add(_botoesIdioma[i], i % colunas, i / colunas);
+
+            grelha.Height = AltFila * linhas;
+            grelha.ResumeLayout();
         }
 
         // ============================================================
@@ -293,9 +356,11 @@ namespace LencoDosNamorados
         {
             if (_miniatura == null) return;
 
-            // Aparece depois do Modelo, mas NÃO no último passo (aí o lenço já está em grande)
+            // Aparece depois do Modelo, mas NÃO onde o lenço já está em grande
+            // (Pré-visualização e Exportar): seria o mesmo lenço repetido.
             _miniatura.Visible = _postal.ModeloEscolhido
                                  && tabPassos.SelectedIndex > PASSO_MODELO
+                                 && tabPassos.SelectedIndex != PASSO_PREVISUALIZACAO
                                  && tabPassos.SelectedIndex != PASSO_EXPORTAR;
             PosicionarPassosNovos();
             _miniatura.Invalidate();
@@ -308,6 +373,7 @@ namespace LencoDosNamorados
             PedirAjusteTitulos();   // letra dos títulos (depois de o Windows arrumar a página)
             PosicionarMiniatura();
             PosicionarPassoModelo();
+            PosicionarPassoGrafismo();
             PosicionarPassoFrase();
             PosicionarPassoAssinatura();
             PosicionarPassoPrevisualizacao();
@@ -396,9 +462,10 @@ namespace LencoDosNamorados
                 _cartoesModelo[i].Selecionado = i == modelo;
 
             RedesenharLencos();
+            RedesenharCartoesGrafismo();   // os grafismos aparecem no modelo escolhido
 
-            // Avança sozinho para o passo seguinte
-            IrParaPasso(PASSO_MENSAGEM);
+            // Avança sozinho para o passo seguinte: escolher o grafismo
+            IrParaPasso(PASSO_GRAFISMO);
         }
 
         // ============================================================
@@ -515,7 +582,9 @@ namespace LencoDosNamorados
 
             // a zona de escrita fica com o espaço que sobra
             int altEscrita = area.Height - altTitulo - 2 * altBotao - altAviso - 4 * espaco;
-            altEscrita = Math.Max(160, altEscrita);
+            // Em pé sobra muita altura: sem limite, as teclas ficavam compridas como palitos.
+            // Limite: a zona de escrita nunca é mais alta do que 3/4 da largura.
+            altEscrita = Math.Max(160, Math.Min(altEscrita, largura * 3 / 4));
 
             int altTotal = altTitulo + 2 * altBotao + altAviso + altEscrita + 4 * espaco;
             int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
@@ -645,6 +714,7 @@ namespace LencoDosNamorados
             _lencoPrevisualizacao.Postal = _postal;
             _lencoPrevisualizacao.BackColor = Color.Transparent;
             tabPrevisualizacao.Controls.Add(_lencoPrevisualizacao);
+
             tabPrevisualizacao.Resize += (s, e) => PosicionarPassoPrevisualizacao();
 
             // --- Exportar: o lenço em grande ---
@@ -663,10 +733,25 @@ namespace LencoDosNamorados
             _pictureBoxQrcode.Visible = true;   // quadrado branco à espera do QR (ocupa o sítio grande)
             tabExportar.Controls.Add(_pictureBoxQrcode);
 
-            // Botão para gerar o QR Code
+            // Texto por cima do quadrado branco enquanto o QR não está pronto
+            _lblQrEstado = new Label();
+            _lblQrEstado.Dock = DockStyle.Fill;
+            _lblQrEstado.TextAlign = ContentAlignment.MiddleCenter;
+            _lblQrEstado.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            _lblQrEstado.ForeColor = Estilo.Vermelho;
+            _lblQrEstado.BackColor = Color.Transparent;
+            _lblQrEstado.Padding = new Padding(20);
+            _lblQrEstado.Visible = false;
+            _pictureBoxQrcode.Controls.Add(_lblQrEstado);
+
+            // Botão para gerar o QR Code.
+            // ESCONDIDO: o QR Code agora é gerado SOZINHO ao entrar neste passo
+            // (ver IrParaPasso). O botão continua a existir só para guardar o lugar
+            // onde fica o "Terminar" (ver PosicionarBotaoTerminar).
             _btnGerarQrcode = CriarBotaoGrande();
             // (o texto vem do Idioma.cs: "btn_gerar_qr", ver AplicarIdiomaPassos)
             _btnGerarQrcode.Click += BtnGerarQrcode_Click;
+            _btnGerarQrcode.Visible = false;
             tabExportar.Controls.Add(_btnGerarQrcode);
 
             tabExportar.Resize += (s, e) => PosicionarPassoExportar();
@@ -675,35 +760,103 @@ namespace LencoDosNamorados
         {
             if (_lencoPrevisualizacao == null) return;
 
-            Rectangle area = AreaUtil(tabPrevisualizacao, true);
+            // Sem miniatura nesta aba: o lenço grande usa a página toda, centrado
+            // (para avançar, a seta direita mostra "OK": ver DesenharSeta)
+            Rectangle area = AreaUtil(tabPrevisualizacao, false);
             const int altTitulo = ALT_TITULO;
+            const int margemBaixo = 16;   // a sombra do lenço não encosta à borda
 
-            int lado = Math.Max(100, Math.Min(area.Width, area.Height - altTitulo));
+            // O botão OK (à direita) é maior do que a seta e entra um pouco na aba:
+            // deixamos essa folga dos DOIS lados, para o lenço não ficar por baixo dele
+            const int folgaOk = 70;
+            area.Inflate(-folgaOk, 0);
+
+            int lado = Math.Max(100, Math.Min(area.Width, area.Height - altTitulo - margemBaixo));
             int y = area.Y + Math.Max(0, (area.Height - altTitulo - lado) / 2);
 
             lblPrevisualizacao.SetBounds(area.X, y, area.Width, altTitulo);
             _lencoPrevisualizacao.SetBounds(area.X + (area.Width - lado) / 2, y + altTitulo, lado, lado);
         }
 
-        // Gera um QR Code provisório sem mensagem ou ligação associada.
         private void BtnGerarQrcode_Click(object sender, EventArgs e)
+        {
+            GerarQrCode();
+        }
+
+        // Gera o QR Code. Chamado AUTOMATICAMENTE quando o visitante chega ao passo final.
+        //
+        // 1) Envia o postal para o servidor CrisHome (CrisHome.cs) e recebe o LINK de descarga
+        // 2) Põe esse link dentro do QR Code -> o visitante lê com o telemóvel e descarrega o lenço
+        //
+        // "async void": o envio demora uns segundos; enquanto isso a janela continua a responder
+        // e aparece "A preparar o seu QR Code...". O envio é feito só UMA vez por visitante.
+        private async void GerarQrCode()
+        {
+            // Sem a chave no Email.secreto.config: QR provisório (como antes), para testar o resto
+            if (!CrisHome.Configurado())
+            {
+                MostrarQr(" ");
+                return;
+            }
+
+            // Já temos o link (o visitante voltou atrás e veio outra vez): não se envia de novo
+            if (_linkDescarga.Length > 0)
+            {
+                MostrarQr(_linkDescarga);
+                return;
+            }
+
+            if (_qrAEnviar) return;   // já está a enviar
+            _qrAEnviar = true;
+
+            MostrarEstadoQr(Idioma.T("qr_a_preparar"));
+            try
+            {
+                _linkDescarga = await CrisHome.Enviar(_postal);
+                if (IsDisposed) return;   // o visitante saiu entretanto
+                MostrarQr(_linkDescarga);
+            }
+            catch (Exception ex)
+            {
+                // Sem internet, servidor em baixo, chave errada... a aplicação NÃO rebenta:
+                // mostra um aviso no sítio do QR (o detalhe fica na consola para nós)
+                Console.WriteLine("CrisHome: " + ex.Message);
+                if (!IsDisposed) MostrarEstadoQr(Idioma.T("qr_erro"));
+            }
+            finally
+            {
+                _qrAEnviar = false;
+            }
+        }
+
+        // Põe o QR Code com este texto (o link) no quadrado branco
+        private void MostrarQr(string texto)
         {
             try
             {
-                // Por enquanto, o QR Code contém apenas um espaço em branco.
-                // Assim, é criado e apresentado, mas não abre mensagem nem site.
-                Bitmap novoQr = QRcode.Gerar(" ");
+                Bitmap novoQr = QRcode.Gerar(texto);
                 Image anterior = _pictureBoxQrcode.Image;
                 _pictureBoxQrcode.Image = novoQr;
                 _pictureBoxQrcode.Visible = true;
+                _lblQrEstado.Visible = false;
                 if (anterior != null) anterior.Dispose();
                 PosicionarPassoExportar();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Não foi possível gerar o QR Code: " + ex.Message,
-                    "QR Code", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Console.WriteLine("QR Code: " + ex.Message);
+                MostrarEstadoQr(Idioma.T("qr_erro"));
             }
+        }
+
+        // Tira o QR e escreve uma mensagem no quadrado branco
+        private void MostrarEstadoQr(string mensagem)
+        {
+            Image anterior = _pictureBoxQrcode.Image;
+            _pictureBoxQrcode.Image = null;
+            if (anterior != null) anterior.Dispose();
+            _lblQrEstado.Text = mensagem;
+            _lblQrEstado.Visible = true;
         }
 
         // Organiza o lenço, o QR Code e o botão no passo Exportar.
@@ -717,6 +870,12 @@ namespace LencoDosNamorados
         private void PosicionarPassoExportar()
         {
             if (_lencoExportar == null) return;
+
+            if (EmPe())
+            {
+                PosicionarPassoExportarEmPe();
+                return;
+            }
 
             Rectangle area = AreaUtil(tabExportar, true);
             const int altTitulo = ALT_TITULO;
@@ -741,6 +900,47 @@ namespace LencoDosNamorados
             _btnGerarQrcode.SetBounds(xDireita - 10, yGrande + ladoPequeno + 20, ladoPequeno + 20, 84);
         }
 
+        // Exportar EM PÉ: tudo empilhado e centrado
+        //
+        //              Título
+        //        [                ]
+        //        [    QR Code     ]
+        //        [                ]
+        //     [lenço]   [Gerar QR]
+        //               [Terminar]
+        private void PosicionarPassoExportarEmPe()
+        {
+            Rectangle area = AreaUtil(tabExportar, false);
+            const int altTitulo = ALT_TITULO;
+            const int margem = 24;
+            const int altBotao = 84;
+
+            int ladoPequeno = Math.Max(160, Math.Min(280, area.Width / 3));   // lenço
+            int largBotao = ladoPequeno + 40;
+            int altLinhaBaixo = Math.Max(ladoPequeno, 2 * altBotao + 16);     // lenço ao lado dos 2 botões
+
+            // QR Code: o maior quadrado que cabe, deixando espaço para a linha de baixo
+            int ladoGrande = Math.Min(area.Width * 85 / 100,
+                                      area.Height - altTitulo - margem - altLinhaBaixo);
+            ladoGrande = Math.Max(150, ladoGrande);
+
+            int altTotal = altTitulo + ladoGrande + margem + altLinhaBaixo;
+            int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
+
+            lblExportar.SetBounds(area.X, y, area.Width, altTitulo);
+            y += altTitulo;
+
+            _pictureBoxQrcode.SetBounds(area.X + (area.Width - ladoGrande) / 2, y, ladoGrande, ladoGrande);
+            y += ladoGrande + margem;
+
+            // Linha de baixo centrada: lenço à esquerda, botões à direita
+            int largLinha = ladoPequeno + margem + largBotao;
+            int x = area.X + (area.Width - largLinha) / 2;
+            _lencoExportar.SetBounds(x, y, ladoPequeno, ladoPequeno);
+            // (o botão Terminar fica por baixo deste: ver PosicionarBotaoTerminar)
+            _btnGerarQrcode.SetBounds(x + ladoPequeno + margem, y, largBotao, altBotao);
+        }
+
         // ============================================================
         //  NAVEGAÇÃO: cada passo está concluído?
         // ============================================================
@@ -754,6 +954,7 @@ namespace LencoDosNamorados
             {
                 case PASSO_IDIOMA: return _idiomaTocado;
                 case PASSO_MODELO: return _postal.ModeloEscolhido;
+                case PASSO_GRAFISMO: return _postal.GrafismoIndice >= 0 || Grafismos.QuantasOpcoes() == 0;
                 case PASSO_MENSAGEM: return _postal.FraseIndice >= 0;   // já escolheu uma frase
                 case PASSO_ASSINATURA: return _postal.AssinaturaFeita;
                 case PASSO_PREVISUALIZACAO: return true;
@@ -772,6 +973,7 @@ namespace LencoDosNamorados
             _postal.Idioma = Idioma.Atual;
             AplicarIdiomaFrase();   // título e frases do passo 3
             AplicarIdiomaEmail();   // textos do passo Email
+            AplicarIdiomaGrafismo(); // título do passo Grafismo
             AplicarIdiomaFim();     // botão Terminar e ecrã final
             PedirAjusteTitulos();   // os títulos mudaram de texto: ajustar a letra
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 
 namespace LencoDosNamorados
 {
@@ -31,11 +32,109 @@ namespace LencoDosNamorados
 
             bool losango = postal.Formato == FormatoLenco.Losango;
 
-            // 2) Os cantos do contorno, no sentido dos ponteiros do relógio
+            // 2) A BASE do lenço (tecido, festões, pontilhado):
+            //    usa a imagem da pasta Grafismos; se não houver, desenha por código.
+            Image imagemLenco = Grafismos.Lenco(postal.Formato);
+            if (imagemLenco != null)
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(imagemLenco, q);
+            }
+            else
+            {
+                DesenharBaseCodigo(g, q, losango);
+            }
+
+            // 3) As três zonas: figura, frase e assinatura
+            RectangleF zonaFigura, zonaFrase, zonaAssinatura;
+            CalcularZonas(q, losango, postal.Figura, out zonaFigura, out zonaFrase, out zonaAssinatura);
+
+            // A FIGURA: o grafismo escolhido pelo visitante (pasta Grafismos\Opcoes).
+            // Vai sempre para a zona da figura: em cima ou em baixo, conforme o modelo.
+            Image imagemFigura = Grafismos.Opcao(postal.GrafismoIndice);
+            if (imagemFigura != null)
+            {
+                Grafismos.DesenharAjustada(g, imagemFigura, zonaFigura);
+            }
+            else if (Grafismos.QuantasOpcoes() > 0)
+            {
+                // Ainda não escolheu: só o "risco" clarinho da figura
+                // (assim vê-se nos modelos se a figura fica em cima ou em baixo)
+                DesenharEspacoFigura(g, zonaFigura);
+            }
+            else
+            {
+                // Plano B: não há opções na pasta -> figura de origem (figura.png ou código)
+                Image figura = Grafismos.Figura();
+                if (figura != null)
+                    Grafismos.DesenharAjustada(g, figura, zonaFigura);
+                else
+                    DesenharFigura(g, zonaFigura);
+            }
+
+            if (!string.IsNullOrWhiteSpace(postal.Frase))
+            {
+                DesenharTextoAjustado(g, postal.Frase.Trim(), zonaFrase,
+                                      FamiliaFrase(), FontStyle.Bold,
+                                      Estilo.Vermelho, true);
+            }
+
+            // Assinatura: aparece logo enquanto se escreve (não só depois de Concluir)
+            if (postal.TemAssinatura)
+                DesenharAssinatura(g, zonaAssinatura, postal);
+        }
+
+        // ============================================================
+        //  O "RISCO" DA FIGURA (antes de escolher o grafismo)
+        //  Nos lenços do Minho, o desenho é primeiro riscado no pano
+        //  e só depois é bordado. Fazemos o mesmo: a figura de origem aparece
+        //  numa só cor, clarinha, como um risco à espera de ser bordado.
+        // ============================================================
+        private static void DesenharEspacoFigura(Graphics g, RectangleF zona)
+        {
+            Image figura = Grafismos.Figura() ?? Grafismos.Opcao(0);
+            if (figura == null) return;
+
+            // Mesmo tamanho e posição que a figura verdadeira teria
+            float escala = Math.Min(zona.Width / figura.Width, zona.Height / figura.Height);
+            float w = figura.Width * escala, h = figura.Height * escala;
+            Rectangle destino = new Rectangle((int)(zona.X + (zona.Width - w) / 2f),
+                                              (int)(zona.Y + (zona.Height - h) / 2f), (int)w, (int)h);
+
+            // "Filtro" de cores: todas as cores passam a vermelho do lenço, quase transparente.
+            // Cada linha da matriz diz como calcular R, G, B e transparência a partir da cor original.
+            Color c = Estilo.Vermelho;
+            ColorMatrix risco = new ColorMatrix(new float[][]
+            {
+                new float[] { 0, 0, 0, 0, 0 },
+                new float[] { 0, 0, 0, 0, 0 },
+                new float[] { 0, 0, 0, 0, 0 },
+                new float[] { 0, 0, 0, 0.22f, 0 },                          // 22% de opacidade
+                new float[] { c.R / 255f, c.G / 255f, c.B / 255f, 0, 1 }     // cor fixa: vermelho
+            });
+
+            using (ImageAttributes atributos = new ImageAttributes())
+            {
+                atributos.SetColorMatrix(risco);
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(figura, destino, 0, 0, figura.Width, figura.Height, GraphicsUnit.Pixel, atributos);
+            }
+        }
+
+        // ============================================================
+        //  BASE DO LENÇO POR CÓDIGO (usada quando não há imagem em Grafismos)
+        //  "internal": também é usada para gerar as imagens de exemplo.
+        // ============================================================
+        internal static void DesenharBaseCodigo(Graphics g, RectangleF q, bool losango)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float lado = q.Width;
+
+            // Os cantos do contorno, no sentido dos ponteiros do relógio
             float folga = lado * 0.04f; // espaço para os festões não saírem da caixa
             PointF[] cantos = losango ? CantosLosango(q, folga) : CantosQuadrado(q, folga);
 
-            // 3) Contorno com festões (ondinhas), como o lenço bordado
+            // Contorno com festões (ondinhas), como o lenço bordado
             using (GraphicsPath contorno = CaminhoComFestoes(cantos, lado * 0.022f))
             {
                 // sombra suave
@@ -56,7 +155,7 @@ namespace LencoDosNamorados
                     g.DrawPath(festao, contorno);
             }
 
-            // 4) Ponto de bordado (pontilhado laranja) um pouco para dentro
+            // Ponto de bordado (pontilhado laranja) um pouco para dentro
             PointF centro = new PointF(q.X + lado / 2f, q.Y + lado / 2f);
             PointF[] interno = Encolher(cantos, centro, losango ? 0.86f : 0.90f);
             using (Pen pontilhado = new Pen(Estilo.Laranja, Math.Max(1f, lado * 0.005f)))
@@ -64,23 +163,6 @@ namespace LencoDosNamorados
                 pontilhado.DashStyle = DashStyle.Dash;
                 g.DrawPolygon(pontilhado, interno);
             }
-
-            // 5) As três zonas: figura, frase e assinatura
-            RectangleF zonaFigura, zonaFrase, zonaAssinatura;
-            CalcularZonas(q, losango, postal.Figura, out zonaFigura, out zonaFrase, out zonaAssinatura);
-
-            DesenharFigura(g, zonaFigura);
-
-            if (!string.IsNullOrWhiteSpace(postal.Frase))
-            {
-                DesenharTextoAjustado(g, postal.Frase.Trim(), zonaFrase,
-                                      FamiliaFrase(), FontStyle.Bold,
-                                      Estilo.Vermelho, true);
-            }
-
-            // Assinatura: aparece logo enquanto se escreve (não só depois de Concluir)
-            if (postal.TemAssinatura)
-                DesenharAssinatura(g, zonaAssinatura, postal);
         }
 
         // ============================================================
@@ -232,7 +314,8 @@ namespace LencoDosNamorados
         //  FIGURA (coração com duas flores)
         // ============================================================
 
-        private static void DesenharFigura(Graphics g, RectangleF zona)
+        // Figura por código (usada quando não há figura.png em Grafismos)
+        internal static void DesenharFigura(Graphics g, RectangleF zona)
         {
             float cx = zona.X + zona.Width / 2f;
             float cy = zona.Y + zona.Height / 2f;
