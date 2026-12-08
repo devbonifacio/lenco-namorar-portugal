@@ -21,7 +21,57 @@ namespace LencoDosNamorados
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+
+            // MODO PRINTS (TirarPrints.bat): fotografa todas as abas em todas as línguas
+            // e guarda na pasta "Prints". Ver FormAssistente.Capturas.cs
+            if (args.Contains("--prints"))
+            {
+                TirarPrints();
+                return;
+            }
             Application.Run(new Form1());
+        }
+
+        // Abre o assistente uma vez por língua; cada um tira os seus prints e fecha sozinho
+        static void TirarPrints()
+        {
+            string pastaPrints = System.IO.Path.Combine(Application.StartupPath, "Prints");
+
+            // Prints na HORIZONTAL, em Full HD (1920 x 1080), seja qual for o zoom do Windows.
+            // (Para prints em pé, como no totem: trocar para new Size(1080, 1920).)
+            Tela.TamanhoPrints = new System.Drawing.Size(1920, 1080);
+
+            // Apaga os prints antigos (para não misturar com os novos)
+            if (System.IO.Directory.Exists(pastaPrints))
+                System.IO.Directory.Delete(pastaPrints, true);
+
+            // Volta de AQUECIMENTO: com o zoom do Windows (ex.: 125%), a primeira janela
+            // saía com o print cortado. Esta primeira volta só serve para o Windows
+            // acertar o zoom; as imagens dela são apagadas logo a seguir.
+            string pastaAquecimento = System.IO.Path.Combine(pastaPrints, "_aquecimento");
+            Idioma.Atual = "pt";
+            using (FormAssistente aquecimento = new FormAssistente())
+            {
+                aquecimento.PrepararPrints("pt", pastaAquecimento);
+                aquecimento.ShowDialog();
+            }
+            System.IO.Directory.Delete(pastaAquecimento, true);
+
+            for (int i = 0; i < FormAssistente.LinguasPrints.GetLength(0); i++)
+            {
+                string codigo = FormAssistente.LinguasPrints[i, 0];
+                string pasta = System.IO.Path.Combine(pastaPrints, FormAssistente.LinguasPrints[i, 1]);
+
+                Idioma.Atual = "pt";   // cada assistente começa em português, como um visitante novo
+                using (FormAssistente assistente = new FormAssistente())
+                {
+                    assistente.PrepararPrints(codigo, pasta);
+                    assistente.ShowDialog();
+                }
+            }
+
+            MessageBox.Show("Prints guardados em:\n" + pastaPrints, "Lenço dos Namorados");
+            System.Diagnostics.Process.Start("explorer.exe", pastaPrints);   // abre a pasta
         }
     }
 }

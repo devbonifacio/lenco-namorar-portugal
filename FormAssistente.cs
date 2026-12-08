@@ -26,6 +26,10 @@ namespace LencoDosNamorados
 
         // Botão "OK" da Pré-visualização (é a seta direita, maior e a pulsar)
         private const int TAM_OK = 150;            // área do botão (com espaço para a onda)
+
+        // EM PÉ (totem): as setas vão para BAIXO do ecrã e ficam maiores
+        private const int TAM_SETA_PE = 120;
+        private const int TAM_OK_PE = 190;
         private Timer _timerPulso;                 // faz a onda "respirar"
         private float _fasePulso = 0f;             // 0 a 1: onde vai a onda
 
@@ -33,33 +37,35 @@ namespace LencoDosNamorados
         private Button _setaSobRato = null;     // seta com o rato por cima
         private Button _setaPressionada = null; // seta a ser clicada
 
-        // Os 10 idiomas (5 em cima, 5 em baixo). A Alemanha vem em primeiro.
+        // As 9 bandeiras (grelha 3 x 3). Portugal e o inglês (Reino Unido) vêm primeiro,
+        // a pedido do professor; a bandeira dos Estados Unidos saiu.
+        // (O nome do ficheiro em Bandeiras\ mantém-se, por isso os números não seguem a ordem.)
         private readonly (string Codigo, string Bandeira, bool Pronto)[] _idiomas =
         {
+            ("pt", "01_portugal",       true),
+            ("en", "08_reino_unido",    true),
             ("de", "09_alemanha",       true),
             ("fr", "02_franca",         true),
             ("it", "03_italia",         true),
             ("nl", "04_paises_baixos",  true),
             ("es", "05_espanha",        true),
-            ("en", "06_estados_unidos", true),
             ("et", "07_estonia",        true),
-            ("en", "08_reino_unido",    true),
-            ("pt", "01_portugal",       true),
             ("hi", "10_india",          true)
         };
 
         // Nomes dos países em cada idioma, pela MESMA ORDEM das bandeiras
+        // (agora não aparecem no ecrã: só bandeiras. Ficam para o caso de voltarem.)
         private readonly Dictionary<string, string[]> _nomesPaises = new Dictionary<string, string[]>
         {
-            { "pt", new[] { "Alemanha", "França", "Itália", "Países Baixos", "Espanha", "Estados Unidos", "Estónia", "Reino Unido", "Portugal", "Índia" } },
-            { "fr", new[] { "Allemagne", "France", "Italie", "Pays-Bas", "Espagne", "États-Unis", "Estonie", "Royaume-Uni", "Portugal", "Inde" } },
-            { "it", new[] { "Germania", "Francia", "Italia", "Paesi Bassi", "Spagna", "Stati Uniti", "Estonia", "Regno Unito", "Portogallo", "India" } },
-            { "nl", new[] { "Duitsland", "Frankrijk", "Italië", "Nederland", "Spanje", "Verenigde Staten", "Estland", "Verenigd Koninkrijk", "Portugal", "India" } },
-            { "es", new[] { "Alemania", "Francia", "Italia", "Países Bajos", "España", "Estados Unidos", "Estonia", "Reino Unido", "Portugal", "India" } },
-            { "en", new[] { "Germany", "France", "Italy", "Netherlands", "Spain", "United States", "Estonia", "United Kingdom", "Portugal", "India" } },
-            { "et", new[] { "Saksamaa", "Prantsusmaa", "Itaalia", "Madalmaad", "Hispaania", "Ameerika Ühendriigid", "Eesti", "Ühendkuningriik", "Portugal", "India" } },
-            { "de", new[] { "Deutschland", "Frankreich", "Italien", "Niederlande", "Spanien", "Vereinigte Staaten", "Estland", "Vereinigtes Königreich", "Portugal", "Indien" } },
-            { "hi", new[] { "जर्मनी", "फ़्रांस", "इटली", "नीदरलैंड", "स्पेन", "संयुक्त राज्य", "एस्टोनिया", "यूनाइटेड किंगडम", "पुर्तगाल", "भारत" } }
+            { "pt", new[] { "Portugal", "Reino Unido", "Alemanha", "França", "Itália", "Países Baixos", "Espanha", "Estónia", "Índia" } },
+            { "fr", new[] { "Portugal", "Royaume-Uni", "Allemagne", "France", "Italie", "Pays-Bas", "Espagne", "Estonie", "Inde" } },
+            { "it", new[] { "Portogallo", "Regno Unito", "Germania", "Francia", "Italia", "Paesi Bassi", "Spagna", "Estonia", "India" } },
+            { "nl", new[] { "Portugal", "Verenigd Koninkrijk", "Duitsland", "Frankrijk", "Italië", "Nederland", "Spanje", "Estland", "India" } },
+            { "es", new[] { "Portugal", "Reino Unido", "Alemania", "Francia", "Italia", "Países Bajos", "España", "Estonia", "India" } },
+            { "en", new[] { "Portugal", "United Kingdom", "Germany", "France", "Italy", "Netherlands", "Spain", "Estonia", "India" } },
+            { "et", new[] { "Portugal", "Ühendkuningriik", "Saksamaa", "Prantsusmaa", "Itaalia", "Madalmaad", "Hispaania", "Eesti", "India" } },
+            { "de", new[] { "Portugal", "Vereinigtes Königreich", "Deutschland", "Frankreich", "Italien", "Niederlande", "Spanien", "Estland", "Indien" } },
+            { "hi", new[] { "पुर्तगाल", "यूनाइटेड किंगडम", "जर्मनी", "फ़्रांस", "इटली", "नीदरलैंड", "स्पेन", "एस्टोनिया", "भारत" } }
         };
         private Button[] _botoesIdioma;
         private int _escolhido = 0;
@@ -78,8 +84,12 @@ namespace LencoDosNamorados
 
         // Opção do passo Idioma: mostrar os nomes dos países por baixo das bandeiras?
         // true  = bandeira + nome      false = só a bandeira
-        private bool _mostrarNomes = true;
+        // O professor pediu SÓ BANDEIRAS: fica false e a barra dos botões está escondida
+        private bool _mostrarNomes = false;
         private Button _btnComNomes, _btnSoBandeiras;
+
+        // Por baixo do título vermelho: "Choose your language", a azul (sempre em inglês)
+        private Label _lblIdiomaIngles;
 
         private readonly Color _corHover = Color.FromArgb(250, 232, 235);
 
@@ -226,7 +236,7 @@ namespace LencoDosNamorados
             }
         }
 
-        // Grelha com 10 bandeiras (2 filas de 5) dentro da aba "2 · Idioma"
+        // Grelha com as bandeiras (3 x 3) dentro da aba "Idioma"
         private void CriarBotoesIdioma()
         {
             Panel painelScroll = new Panel();
@@ -235,13 +245,30 @@ namespace LencoDosNamorados
             painelScroll.BackColor = Color.Transparent;
 
             lblIdioma.AutoSize = false;
-            lblIdioma.Dock = DockStyle.Top;
+            lblIdioma.Dock = DockStyle.None;   // posição calculada em CentrarPassoIdioma (junto às bandeiras)
             lblIdioma.Height = ALT_TITULO;                          // título maior (igual aos outros passos)
             lblIdioma.TextAlign = ContentAlignment.MiddleCenter;   // centrado, como os outros títulos
             lblIdioma.Font = Estilo.FonteTitulo(TAM_LETRA_TITULO);  // letra manuscrita do lenço
             lblIdioma.ForeColor = Estilo.Vermelho;
             lblIdioma.BackColor = Color.Transparent;                // deixa ver as figuras do fundo
             tabIdioma.Padding = new Padding(10);
+
+            // "Choose your language", a AZUL, com a mesma letra, LÁ EM BAIXO no ecrã
+            // (por baixo das bandeiras).
+            // Fica SEMPRE em inglês (é para quem não percebe português) e por isso não
+            // passa pelo Idioma.T. Quando o idioma escolhido já é o inglês, esconde-se
+            // (senão aparecia a mesma frase duas vezes). Ver AplicarIdioma.
+            _lblIdiomaIngles = new Label();
+            _lblIdiomaIngles.AutoSize = false;
+            _lblIdiomaIngles.Dock = DockStyle.None;   // por baixo das bandeiras (CentrarPassoIdioma)
+            _lblIdiomaIngles.Height = ALT_TITULO;
+            _lblIdiomaIngles.TextAlign = ContentAlignment.MiddleCenter;
+            _lblIdiomaIngles.Font = Estilo.FonteTitulo(TAM_LETRA_TITULO * 0.85f);
+            _lblIdiomaIngles.ForeColor = Estilo.Azul;
+            _lblIdiomaIngles.BackColor = Color.Transparent;
+            _lblIdiomaIngles.Text = "Choose your language";
+            tabIdioma.Controls.Add(_lblIdiomaIngles);
+            _lblIdiomaIngles.BringToFront();
 
             TableLayoutPanel grelha = new TableLayoutPanel();
             grelha.ColumnCount = 5;
@@ -285,13 +312,17 @@ namespace LencoDosNamorados
             painelScroll.Controls.Add(grelha);
 
             // Barra com a opção [ Com nomes ] [ Só bandeiras ], por baixo do título
+            // ESCONDIDA: o professor pediu só bandeiras (sem nomes). Para voltar, Visible = true.
             Panel barraNomes = CriarBarraNomes();
+            barraNomes.Visible = false;
             tabIdioma.Controls.Add(barraNomes);
             barraNomes.BringToFront();
 
             tabIdioma.Controls.Add(painelScroll);
             painelScroll.BringToFront();
-            // Ordem de cima para baixo: título, barra dos nomes, bandeiras
+            lblIdioma.BringToFront();          // os títulos ficam por cima do painel das bandeiras
+            _lblIdiomaIngles.BringToFront();
+            // Ordem de cima para baixo: título, (barra escondida), bandeiras, "Choose your language"
 
             painelScroll.MouseEnter += (s, e) => painelScroll.Focus();
             foreach (Button b in _botoesIdioma)
@@ -707,6 +738,7 @@ namespace LencoDosNamorados
             tabExportar.Text = Idioma.T("aba_exportar");
 
             lblIdioma.Text = Idioma.T("lbl_idioma");
+            _lblIdiomaIngles.Visible = Idioma.Atual != "en";   // em inglês já está no título vermelho
             lblModelo.Text = Idioma.T("lbl_modelo");
             lblPrevisualizacao.Text = Idioma.T("lbl_previsualizacao");
             lblExportar.Text = Idioma.T("lbl_exportar");
@@ -773,6 +805,20 @@ namespace LencoDosNamorados
         {
             const int margem = 24;
             const int espaco = 16;
+
+            // EM PÉ: setas em baixo (ao alcance da mão), a aba usa a largura toda
+            if (EmPe())
+            {
+                int barraSetas = TAM_SETA_PE + espaco;
+                tabPassos.SetBounds(margem, margem + 4,
+                                    ClientSize.Width - 2 * margem,
+                                    ClientSize.Height - 2 * margem - 8 - barraSetas);
+                btnAnterior.SetBounds(margem + 20, ClientSize.Height - margem - TAM_SETA_PE,
+                                      TAM_SETA_PE, TAM_SETA_PE);
+                PosicionarSetaDireita();
+                PosicionarPassosNovos();
+                return;
+            }
 
             int larguraLateral = margem + TAM_SETA + espaco;
             int meioAltura = (ClientSize.Height - TAM_SETA) / 2;
@@ -915,7 +961,17 @@ namespace LencoDosNamorados
             const int margem = 24;
             bool modoOk = tabPassos.SelectedIndex == PASSO_PREVISUALIZACAO;
             int tam = modoOk ? TAM_OK : TAM_SETA;
-            btnSeguinte.SetBounds(ClientSize.Width - margem - tam, (ClientSize.Height - tam) / 2, tam, tam);
+            if (EmPe())
+            {
+                // Em baixo à direita, alinhada com a seta de voltar
+                tam = modoOk ? TAM_OK_PE : TAM_SETA_PE;
+                int meioY = ClientSize.Height - margem - TAM_SETA_PE / 2;
+                int y = Math.Min(meioY - tam / 2, ClientSize.Height - 6 - tam);
+                btnSeguinte.SetBounds(ClientSize.Width - margem - 20 - tam + (modoOk ? (tam - TAM_SETA_PE) / 2 : 0),
+                                      y, tam, tam);
+            }
+            else
+                btnSeguinte.SetBounds(ClientSize.Width - margem - tam, (ClientSize.Height - tam) / 2, tam, tam);
             btnSeguinte.BringToFront();   // por cima da aba (o botão OK é mais largo do que a margem)
 
             // Botão OK: recortado em CÍRCULO. Um botão é sempre um retângulo e ia tapar

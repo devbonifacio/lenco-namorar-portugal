@@ -33,6 +33,7 @@ namespace LencoDosNamorados
             // --- Botão "Terminar" no passo Exportar (vermelho: é o botão principal) ---
             _btnTerminar = CriarBotaoGrande();
             MarcarBotao(_btnTerminar, true);
+            _btnTerminar.Font = new Font("Segoe UI", 22F, FontStyle.Bold);   // bem visível: é para acabar
             _btnTerminar.Click += (s, e) => MostrarEcraFim();
             tabExportar.Controls.Add(_btnTerminar);
 
@@ -127,7 +128,7 @@ namespace LencoDosNamorados
             int x = r.X + (r.Width - largura) / 2;
 
             const int altTitulo = 150;   // alto: a letra manuscrita tem "pernas" compridas (g, p)
-            const int altTexto = 60;
+            int altTexto = EmPe() ? 120 : 60;   // em pé o texto parte em 2 linhas (não fica cortado)
             const int altContagem = 40;
             const int altBotao = 76;
             const int espaco = 16;

@@ -26,6 +26,35 @@ namespace LencoDosNamorados
             form.Bounds = Screen.FromControl(form).Bounds;
         }
 
+        // MODO PRINTS (TirarPrints.bat): a janela fica com um tamanho fixo
+        // (ex.: 1920 x 1080), mesmo num ecrã mais pequeno ou com zoom
+        public static Size TamanhoPrints = Size.Empty;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool SetWindowPos(System.IntPtr janela, System.IntPtr depois,
+                                                int x, int y, int largura, int altura, uint opcoes);
+        private const uint SWP_NOZORDER = 0x0004;
+        private const uint SWP_NOACTIVATE = 0x0010;
+
+        // O Windows Forms não deixa uma janela ser maior do que o ecrã.
+        // Truque: aumentar o MaximumSize e pedir o tamanho DIRETAMENTE ao Windows
+        // (SetWindowPos). A janela fica a "sair" do ecrã, mas o print (PrintWindow)
+        // fotografa-a inteira na mesma.
+        public static void ForcarTamanhoPrints(Form form)
+        {
+            if (TamanhoPrints.IsEmpty) return;
+            form.MaximumSize = new Size(TamanhoPrints.Width + 100, TamanhoPrints.Height + 100);
+            try
+            {
+                SetWindowPos(form.Handle, System.IntPtr.Zero, 0, 0,
+                             TamanhoPrints.Width, TamanhoPrints.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+            catch (System.Exception)
+            {
+                form.Bounds = new Rectangle(0, 0, TamanhoPrints.Width, TamanhoPrints.Height);   // plano B
+            }
+        }
+
         // Liga-se ao abrir o programa com "--vertical" (ver TestarVertical.bat)
         public static bool SimularVertical = false;
 

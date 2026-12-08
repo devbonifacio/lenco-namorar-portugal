@@ -85,5 +85,9 @@ namespace LencoDosNamorados
         // Número do grafismo escolhido (imagem da pasta Grafismos\Opcoes).
         // -1 = ainda não escolheu (o lenço mostra a figura de origem, o coração com flores).
         public int GrafismoIndice { get; set; } = -1;
+
+        // Antes de escolher o grafismo, o lenço mostra o "risco" clarinho de uma figura.
+        // Qual? A opção com este número (nos cartões dos Modelos cada um usa uma diferente).
+        public int RiscoIndice { get; set; } = 0;
     }
 }

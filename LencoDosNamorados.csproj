@@ -63,6 +63,9 @@
     <Compile Include="FigurasFundo.cs" />
     <Compile Include="Grafismos.cs" />
     <Compile Include="CrisHome.cs" />
+    <Compile Include="FormAssistente.Capturas.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="PdfSimples.cs" />
     <Compile Include="EmailPostal.cs" />
     <Compile Include="Idioma.cs" />

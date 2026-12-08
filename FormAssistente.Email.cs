@@ -109,18 +109,20 @@ namespace LencoDosNamorados
 
             const int altCaixa = 96;     // caixa de texto grande
             const int altEstado = 40;
-            const int altBotao = 76;
+            int altBotao = EmPe() ? ALT_BOTAO_PE : 76;   // em pé: Enviar grande
+            LetraBotoes(EmPe() ? LETRA_BOTAO_PE : LETRA_BOTAO, _btnEnviarEmail);
             const int espaco = 14;
 
             // o teclado fica com o espaço que sobra (mas nunca demasiado alto)
-            int altTeclado = area.Height - ALT_TITULO - altCaixa - altEstado - altBotao - 4 * espaco;
+            int altTitulo = AltTitulo();
+            int altTeclado = area.Height - altTitulo - altCaixa - altEstado - altBotao - 4 * espaco;
             altTeclado = Math.Max(200, Math.Min(420, altTeclado));
 
-            int altTotal = ALT_TITULO + altCaixa + altTeclado + altEstado + altBotao + 4 * espaco;
+            int altTotal = altTitulo + altCaixa + altTeclado + altEstado + altBotao + 4 * espaco;
             int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
 
-            _lblEmailTitulo.SetBounds(x, y, largura, ALT_TITULO);
-            y += ALT_TITULO;
+            PosicionarTitulo(_lblEmailTitulo, tabEmail, true, new Rectangle(x, y, largura, altTitulo));
+            y += altTitulo;
 
             _lblEmailCaixa.SetBounds(x, y, largura, altCaixa);
             y += altCaixa + espaco;

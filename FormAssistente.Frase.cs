@@ -48,7 +48,7 @@ namespace LencoDosNamorados
             {
                 Button botao = CriarBotaoGrande();
                 botao.Tag = i;                                       // número da frase
-                botao.Font = new Font(DesenhoLenco.FamiliaFrase(), 20F, FontStyle.Bold);
+                botao.Font = new Font(DesenhoLenco.FamiliaFrase(), 24F, FontStyle.Bold);   // letra manuscrita (como no lenço)
                 botao.Click += BotaoFrase_Click;
 
                 tabMensagem.Controls.Add(botao);
@@ -68,7 +68,7 @@ namespace LencoDosNamorados
             // "true": deixa espaço para a miniatura do canto, dos dois lados
             Rectangle area = AreaUtil(tabMensagem, true);
 
-            const int altTitulo = ALT_TITULO;
+            int altTitulo = AltTitulo();
             const int espaco = 18;
 
             // Botões altos (bons para o dedo), mas que caibam todos no ecrã
@@ -82,7 +82,7 @@ namespace LencoDosNamorados
             int altTotal = altTitulo + n * (altBotao + espaco);
             int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
 
-            lblTexto.SetBounds(x, y, largura, altTitulo);
+            PosicionarTitulo(lblTexto, tabMensagem, true, new Rectangle(x, y, largura, altTitulo));
             y += altTitulo + espaco;
 
             for (int i = 0; i < n; i++)

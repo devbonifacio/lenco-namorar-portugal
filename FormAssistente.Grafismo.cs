@@ -33,8 +33,9 @@ namespace LencoDosNamorados
             PrepararTitulo(_lblGrafismo);
             tabGrafismo.Controls.Add(_lblGrafismo);
 
-            // Um cartão por grafismo. Cada cartão mostra o lenço do MODELO ESCOLHIDO
-            // já com esse grafismo, para o visitante ver logo como fica.
+            // Um cartão por grafismo. Cada cartão mostra SÓ A FIGURA (sem o lenço à volta),
+            // a pedido do professor. Depois de escolher, a miniatura do canto mostra
+            // o lenço já com a figura, no sítio certo (em cima ou em baixo).
             int n = Grafismos.QuantasOpcoes();
             _cartoesGrafismo = new CartaoToque[n];
 
@@ -46,12 +47,11 @@ namespace LencoDosNamorados
                 cartao.Tag = indice;
                 cartao.Desenho = (g, area) =>
                 {
-                    // Postal de exemplo: igual ao do visitante, mas com este grafismo
-                    Postal exemplo = new Postal();
-                    exemplo.Formato = _postal.Formato;
-                    exemplo.Figura = _postal.Figura;
-                    exemplo.GrafismoIndice = indice;
-                    DesenhoLenco.Desenhar(g, area, exemplo);
+                    // Só a figura, com uma margem à volta, centrada no cartão
+                    Image figura = Grafismos.Opcao(indice);
+                    if (figura == null) return;
+                    RectangleF dentro = RectangleF.Inflate(area, -area.Width * 0.1f, -area.Height * 0.1f);
+                    Grafismos.DesenharAjustada(g, figura, dentro);
                 };
                 cartao.Click += CartaoGrafismo_Click;
 
@@ -88,31 +88,32 @@ namespace LencoDosNamorados
             if (_cartoesGrafismo == null) return;
 
             Rectangle area = AreaUtil(tabGrafismo, true);   // espaço para a miniatura
+            int altTitulo = AltTitulo();
             const int espaco = 24;
             int n = _cartoesGrafismo.Length;
 
-            // 1 a 2 opções: 1 fila; mais do que isso: 2 filas
-            int filas = n <= 2 ? 1 : 2;
+            // Até 3 opções: 1 fila (lado a lado); mais do que isso: 2 filas
+            int filas = n <= 3 ? 1 : 2;
             int colunas = Math.Max(1, (n + filas - 1) / filas);
 
             // O maior cartão quadrado que cabe na grelha
             int lado = Math.Min((area.Width - (colunas - 1) * espaco) / colunas,
-                                (area.Height - ALT_TITULO - filas * espaco) / filas);
+                                (area.Height - altTitulo - filas * espaco) / filas);
             lado = Math.Max(80, lado);
 
             int largBloco = colunas * lado + (colunas - 1) * espaco;
-            int altBloco = ALT_TITULO + filas * lado + (filas - 1) * espaco;
+            int altBloco = altTitulo + filas * lado + (filas - 1) * espaco;
             int x0 = area.X + (area.Width - largBloco) / 2;
             int y0 = area.Y + Math.Max(0, (area.Height - altBloco) / 2);
 
-            _lblGrafismo.SetBounds(area.X, y0, area.Width, ALT_TITULO);
+            PosicionarTitulo(_lblGrafismo, tabGrafismo, true, new Rectangle(area.X, y0, area.Width, altTitulo));
 
             for (int i = 0; i < n; i++)
             {
                 int coluna = i % colunas;
                 int linha = i / colunas;
                 _cartoesGrafismo[i].SetBounds(x0 + coluna * (lado + espaco),
-                                              y0 + ALT_TITULO + linha * (lado + espaco),
+                                              y0 + altTitulo + linha * (lado + espaco),
                                               lado, lado);
             }
         }

@@ -60,7 +60,7 @@ namespace LencoDosNamorados
             {
                 // Ainda não escolheu: só o "risco" clarinho da figura
                 // (assim vê-se nos modelos se a figura fica em cima ou em baixo)
-                DesenharEspacoFigura(g, zonaFigura);
+                DesenharEspacoFigura(g, zonaFigura, postal.RiscoIndice);
             }
             else
             {
@@ -90,9 +90,11 @@ namespace LencoDosNamorados
         //  e só depois é bordado. Fazemos o mesmo: a figura de origem aparece
         //  numa só cor, clarinha, como um risco à espera de ser bordado.
         // ============================================================
-        private static void DesenharEspacoFigura(Graphics g, RectangleF zona)
+        private static void DesenharEspacoFigura(Graphics g, RectangleF zona, int indice)
         {
-            Image figura = Grafismos.Figura() ?? Grafismos.Opcao(0);
+            // Uma das opções da pasta Opcoes (o "%" dá a volta se o número for maior)
+            int n = Grafismos.QuantasOpcoes();
+            Image figura = n > 0 ? Grafismos.Opcao(indice % n) : Grafismos.Figura();
             if (figura == null) return;
 
             // Mesmo tamanho e posição que a figura verdadeira teria
@@ -471,7 +473,12 @@ namespace LencoDosNamorados
         private static FontFamily _familiaFrase;
         public static FontFamily FamiliaFrase()
         {
-            if (_familiaFrase == null) _familiaFrase = new FontFamily("Segoe UI");
+            // A MESMA letra manuscrita dos títulos (parece escrita/bordada à mão)
+            if (_familiaFrase == null)
+            {
+                using (Font titulo = Estilo.FonteTitulo(10F))
+                    _familiaFrase = new FontFamily(titulo.FontFamily.Name);
+            }
             return _familiaFrase;
         }
 

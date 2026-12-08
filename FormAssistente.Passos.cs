@@ -23,6 +23,79 @@ namespace LencoDosNamorados
         private const int ALT_TITULO = 104;          // altura da "caixa" do título, em píxeis
         private const float TAM_LETRA_TITULO = 40F;  // tamanho MÁXIMO da letra do título
 
+        // EM PÉ (totem) há muito mais altura: títulos MAIORES e mais afastados do conteúdo.
+        // A "caixa" do título fica mais alta e o texto fica ao meio dela,
+        // por isso sobra espaço por cima e por baixo (é esse o afastamento).
+        // EM PÉ o título NÃO ocupa espaço no conteúdo: vai para a faixa de cima,
+        // entre as figuras (ver ZonaTitulo). Por isso aqui é 0.
+        private int AltTitulo()
+        {
+            return EmPe() ? 0 : ALT_TITULO;
+        }
+
+        // ============================================================
+        //  EM PÉ: cada aba tem 3 faixas
+        //    [pássaro]   TÍTULO   [flores ou miniatura]   <- faixa de cima
+        //              conteúdo (centrado)                <- meio
+        //    [coração]  (ex.: Choose your language) [pássaro] <- faixa de baixo
+        //  Assim nem o título nem os botões ficam por cima das figuras.
+        // ============================================================
+        private int AltFaixaCima(TabPage aba, bool temMiniatura)
+        {
+            // TODAS as abas com a MESMA faixa (a da miniatura, que é a mais alta):
+            // o título fica à mesma altura em todas as páginas e tem espaço para letra grande
+            int fig = FigurasFundo.Tamanho(aba.ClientSize) + 2 * FigurasFundo.MARGEM;
+            return Math.Max(fig, TamanhoMiniatura() + 10);
+        }
+
+        private int AltFaixaBaixo(TabPage aba)
+        {
+            return FigurasFundo.Tamanho(aba.ClientSize) + 2 * FigurasFundo.MARGEM;
+        }
+
+        // O espaço livre ENTRE as figuras de cima (ou de baixo, com emBaixo = true)
+        private Rectangle ZonaEntreFiguras(TabPage aba, bool temMiniatura, bool emBaixo)
+        {
+            Rectangle r = aba.ClientRectangle;
+            int fig = FigurasFundo.Tamanho(r.Size) + 2 * FigurasFundo.MARGEM;
+            // à esquerda o pássaro; à direita as flores OU a miniatura (que é maior)
+            int esquerda = fig;
+            int direita = (temMiniatura && !emBaixo) ? Math.Max(fig, TamanhoMiniatura() + 16) : fig;
+            int alt = emBaixo ? AltFaixaBaixo(aba) : AltFaixaCima(aba, temMiniatura);
+            int y = emBaixo ? r.Bottom - alt : r.Top;
+            return new Rectangle(r.X + esquerda, y, Math.Max(100, r.Width - esquerda - direita), alt);
+        }
+
+        // Põe o título no sítio certo: em pé, na faixa de cima; deitado, onde o passo calculou
+        private void PosicionarTitulo(Label titulo, TabPage aba, bool temMiniatura, Rectangle deitado)
+        {
+            titulo.Bounds = EmPe() ? ZonaEntreFiguras(aba, temMiniatura, false) : deitado;
+            PedirAjusteTitulos();
+        }
+
+        private float TamLetraTitulo()
+        {
+            return EmPe() ? 50F : TAM_LETRA_TITULO;   // em pé: TODOS os títulos com 50
+        }
+
+        // EM PÉ (totem): os botões de ação ficam GRANDES, para se verem e tocarem
+        // de pé, a um metro do ecrã, sem ter de procurar.
+        private const int ALT_BOTAO_PE = 120;
+        private const float LETRA_BOTAO_PE = 24F;
+        private const float LETRA_BOTAO = 15F;   // a mesma do CriarBotaoGrande
+
+        // Muda a letra de vários botões de uma vez (só se o tamanho mudou)
+        private void LetraBotoes(float tamanho, params Button[] botoes)
+        {
+            foreach (Button b in botoes)
+            {
+                if (b == null || Math.Abs(b.Font.Size - tamanho) < 0.1f) continue;
+                Font antiga = b.Font;
+                b.Font = new Font("Segoe UI", tamanho, FontStyle.Bold);
+                antiga.Dispose();
+            }
+        }
+
         // Todas as escolhas do visitante
         private readonly Postal _postal = new Postal();
 
@@ -128,7 +201,8 @@ namespace LencoDosNamorados
             if (_iconeDoBotao.TryGetValue(botao, out icone))
             {
                 Image antiga = botao.Image;
-                botao.Image = Icones.Criar(icone, TAM_ICONE_BOTAO, botao.ForeColor);
+                int tamanho = _soIcone.Contains(botao) ? TAM_ICONE_GRANDE : TAM_ICONE_BOTAO;
+                botao.Image = Icones.Criar(icone, tamanho, botao.ForeColor);
                 if (antiga != null) antiga.Dispose();
             }
         }
@@ -138,6 +212,12 @@ namespace LencoDosNamorados
         //  O dicionário guarda: botão -> nome do ícone (ver a classe Icones)
         // ------------------------------------------------------------
         private const int TAM_ICONE_BOTAO = 30;
+
+        // Botões SÓ COM ÍCONE (sem texto): Limpar (lixo) e Concluir (visto), com ícone grande.
+        // Toda a gente percebe um caixote do lixo e um "certo", em qualquer língua.
+        private const int TAM_ICONE_GRANDE = 64;
+        private readonly System.Collections.Generic.HashSet<Button> _soIcone =
+            new System.Collections.Generic.HashSet<Button>();
         private readonly System.Collections.Generic.Dictionary<Button, string> _iconeDoBotao =
             new System.Collections.Generic.Dictionary<Button, string>();
 
@@ -176,28 +256,244 @@ namespace LencoDosNamorados
             BeginInvoke(new Action(() =>
             {
                 _ajusteTitulosPendente = false;
+
+                // EM PÉ: todos os títulos com o MESMO tamanho (ver AjustarTitulosEmPe)
+                if (EmPe())
+                {
+                    AjustarTitulosEmPe();
+                    return;
+                }
+
                 Label[] titulos = { lblIdioma, lblModelo, lblTexto, lblAssinatura,
-                                    lblPrevisualizacao, lblExportar, _lblEmailTitulo };
+                                    lblPrevisualizacao, lblExportar, _lblEmailTitulo, _lblGrafismo };
                 foreach (Label titulo in titulos)
                     if (titulo != null) AjustarLetraTitulo(titulo);
+
+                // "Escolha o idioma" e "Choose your language": as DUAS numa linha só
+                // e do MESMO tamanho (o da frase mais comprida que ainda cabe)
+                if (_lblIdiomaIngles != null)
+                {
+                    float tamanho = Math.Min(TamanhoNumaLinha(lblIdioma), TamanhoNumaLinha(_lblIdiomaIngles));
+                    TrocarLetra(lblIdioma, tamanho);
+                    TrocarLetra(_lblIdiomaIngles, tamanho);
+                }
             }));
+        }
+
+        // ------------------------------------------------------------
+        //  EM PÉ: os títulos em DOIS tamanhos, sempre os mesmos:
+        //   GRANDE -> páginas com o espaço todo livre em cima
+        //             (Escolha o idioma + Choose your language, Escolha o modelo,
+        //              Veja como está o seu lenço, Guarde o seu lenço, Obrigado pela visita!)
+        //   MÉDIO  -> páginas com a miniatura do lenço no canto (o título tem menos largura)
+        //             (Escolha o desenho, Escolha uma frase, Assine o seu lenço, Email)
+        //  Em cada grupo:
+        //  1. tira as quebras de linha antigas (o texto pode ter mudado de língua)
+        //  2. procura o MAIOR tamanho em que TODOS os do grupo cabem
+        //     (numa linha, ou em 2 linhas equilibradas se for comprido)
+        //  3. aplica esse tamanho; quem cabe numa linha fica numa linha.
+        //  O médio nunca fica maior do que o grande (para a ordem não se trocar).
+        // ------------------------------------------------------------
+        private const float TAM_TITULO_PE_MAX = 66F;   // o maior que um título pode ter em pé
+        private const float TAM_TITULO_PE_PISO = 44F;  // abaixo disto já não se lê bem no totem
+
+        private void AjustarTitulosEmPe()
+        {
+            // o ecrã final só conta quando está à vista (escondido, a caixa dele ainda não está no sítio)
+            Label fim = (_painelFim != null && _painelFim.Visible) ? _lblFimTitulo : null;
+            Label[] grandes = { lblIdioma, lblModelo, lblPrevisualizacao, lblExportar, fim };
+            Label[] medios = { _lblGrafismo, lblTexto, lblAssinatura, _lblEmailTitulo };
+
+            // "Choose your language" faz par com "Escolha o idioma": mesmo tamanho, SEMPRE numa linha
+            Label ingles = (_lblIdiomaIngles != null && Idioma.Atual != "en" && _lblIdiomaIngles.Width >= 200)
+                           ? _lblIdiomaIngles : null;
+
+            float grande = AjustarGrupoTitulos(grandes, ingles, TAM_TITULO_PE_MAX);
+            AjustarGrupoTitulos(medios, null, grande);
+
+            // O PAR "Escolha o idioma" + "Choose your language": os dois SEMPRE numa linha
+            // e do mesmo tamanho (o maior em que os dois cabem, sem passar o "grande")
+            if (_lblIdiomaIngles != null && _lblIdiomaIngles.Width >= 100 && lblIdioma.Width >= 100)
+            {
+                string titulo = lblIdioma.Text.Replace("\r", "").Replace("\n", " ");
+                if (lblIdioma.Text != titulo) lblIdioma.Text = titulo;
+                float par = Math.Min(TamanhoNumaLinha(lblIdioma, grande), TamanhoNumaLinha(_lblIdiomaIngles, grande));
+                TrocarLetra(lblIdioma, par);
+                TrocarLetra(_lblIdiomaIngles, par);
+            }
+        }
+
+        // Dá a TODOS os títulos do grupo o mesmo tamanho (o maior em que todos cabem)
+        private float AjustarGrupoTitulos(Label[] titulos, Label numaLinha, float maximo)
+        {
+            var validos = new System.Collections.Generic.List<Label>();
+            foreach (Label t in titulos)
+            {
+                // (uma aba que ainda não foi arrumada tem o título com a caixa pequenina: não conta)
+                if (t == null || t.Width < 200 || t.Height < 80 || string.IsNullOrEmpty(t.Text)) continue;
+                string umaLinha = t.Text.Replace("\r", "").Replace("\n", " ");
+                if (t.Text != umaLinha) t.Text = umaLinha;
+                validos.Add(t);
+            }
+
+            // O melhor tamanho de cada um
+            var melhor = new System.Collections.Generic.Dictionary<Label, float>();
+            foreach (Label t in validos) melhor[t] = MelhorTamanho(t, maximo);
+
+            // O tamanho do grupo = o MAIS PEQUENO dos melhores...
+            // ...MAS um título "teimoso" que só cabe com letra muito pequena (abaixo do PISO)
+            // não pode encolher os outros todos: esse fica com o seu próprio tamanho.
+            float comum = maximo;
+            foreach (Label t in validos)
+                if (melhor[t] >= TAM_TITULO_PE_PISO) comum = Math.Min(comum, melhor[t]);
+            if (numaLinha != null)
+                comum = Math.Min(comum, Math.Max(TamanhoNumaLinha(numaLinha, comum), TAM_TITULO_PE_PISO));
+
+            foreach (Label t in validos)
+            {
+                float tamanho = Math.Min(comum, melhor[t]);
+                if (!CabeNumaLinha(t.Text, t, tamanho)) t.Text = PartirAoMeio(t.Text, tamanho);
+                TrocarLetra(t, tamanho);
+            }
+            return comum;
+        }
+
+        // O texto cabe numa linha só, com esta letra, dentro do título?
+        private bool CabeNumaLinha(string texto, Label titulo, float tamanho)
+        {
+            using (Font letra = Estilo.FonteTitulo(tamanho))
+            {
+                Size medida = TextRenderer.MeasureText(texto, letra);
+                return medida.Width <= titulo.Width - 20 && medida.Height <= titulo.Height - 6;
+            }
+        }
+
+        // Maior letra (até "maximo") em que o título cabe: numa linha OU em 2 equilibradas
+        private float MelhorTamanho(Label titulo, float maximo)
+        {
+            // maior letra numa linha e maior letra em 2 linhas
+            float umaLinha = TamanhoNumaLinha(titulo, maximo);
+            float duasLinhas = 18F;
+            for (float tamanho = maximo; tamanho > 18F; tamanho -= 2F)
+            {
+                using (Font letra = Estilo.FonteTitulo(tamanho))
+                {
+                    Size duas = TextRenderer.MeasureText(PartirAoMeio(titulo.Text, tamanho), letra);
+                    if (duas.Width <= titulo.Width - 20 && duas.Height <= titulo.Height - 6) { duasLinhas = tamanho; break; }
+                }
+            }
+            // PREFERE uma linha: só parte em 2 se assim a letra ficar MUITO maior
+            // ("Escolha o idioma" fica numa linha; "Escreva o seu email para receber o postal" parte)
+            return (umaLinha >= duasLinhas * 0.8F) ? umaLinha : duasLinhas;
+        }
+
+        // Parte o texto em DUAS linhas no espaço entre palavras que deixa as duas
+        // metades com a largura mais parecida (funciona em qualquer língua).
+        // Ex.: "Escreva o seu email para receber o postal"
+        //   -> "Escreva o seu email" + "para receber o postal"
+        private string PartirAoMeio(string texto, float tamanho)
+        {
+            string[] palavras = texto.Split(' ');
+            if (palavras.Length < 2) return texto;
+
+            string melhor = texto;
+            int menorDiferenca = int.MaxValue;
+            using (Font letra = Estilo.FonteTitulo(tamanho))
+            {
+                for (int i = 1; i < palavras.Length; i++)
+                {
+                    string cima = string.Join(" ", palavras, 0, i);
+                    string baixo = string.Join(" ", palavras, i, palavras.Length - i);
+                    int diferenca = Math.Abs(TextRenderer.MeasureText(cima, letra).Width
+                                           - TextRenderer.MeasureText(baixo, letra).Width);
+                    if (diferenca < menorDiferenca)
+                    {
+                        menorDiferenca = diferenca;
+                        melhor = cima + "\n" + baixo;
+                    }
+                }
+            }
+            return melhor;
+        }
+
+        // Maior tamanho de letra (até ao máximo dos títulos) em que o texto cabe numa linha
+        private float TamanhoNumaLinha(Label titulo, float maximo = 0F)
+        {
+            float tamanho = maximo > 0F ? maximo : TamLetraTitulo();
+            while (tamanho > 18F)
+            {
+                using (Font teste = Estilo.FonteTitulo(tamanho))
+                {
+                    Size medida = TextRenderer.MeasureText(titulo.Text, teste);
+                    if (medida.Width <= titulo.Width - 20 && medida.Height <= titulo.Height - 6) break;
+                }
+                tamanho -= 2F;
+            }
+            return tamanho;
+        }
+
+        private void TrocarLetra(Label titulo, float tamanho)
+        {
+            if (Math.Abs(titulo.Font.Size - tamanho) < 0.1f) return;
+            Font antiga = titulo.Font;
+            titulo.Font = Estilo.FonteTitulo(tamanho);
+            antiga.Dispose();
         }
 
         // Títulos grandes, mas SEMPRE numa só linha:
         // começa no tamanho máximo e vai diminuindo até o texto caber na largura.
         // (Ex.: "Escolha o idioma" fica grande; "Quer receber o postal por email?" encolhe um pouco.)
-        // "maximo" = tamanho de partida (os títulos dos passos usam TAM_LETRA_TITULO)
-        private void AjustarLetraTitulo(Label titulo, float maximo = TAM_LETRA_TITULO)
+        // "maximo" = tamanho de partida (sem valor: o dos títulos, ver TamLetraTitulo)
+        private void AjustarLetraTitulo(Label titulo, float maximo = 0F)
         {
+            // EM PÉ quem manda é o tamanho COMUM a todos os títulos
+            if (EmPe())
+            {
+                PedirAjusteTitulos();
+                return;
+            }
             if (titulo.Width < 50 || string.IsNullOrEmpty(titulo.Text)) return;
+            if (maximo <= 0F) maximo = TamLetraTitulo();
+
+            // EM PÉ a faixa do título é estreita mas alta.
+            // 1.º tenta numa LINHA SÓ (pode encolher até 10 pontos);
+            // se mesmo assim não couber (títulos compridos), parte em 2 linhas EQUILIBRADAS:
+            //     "Escreva o seu email"
+            //     "para receber o postal"
+            bool variasLinhas = false;
+            if (EmPe())
+            {
+                // tira a quebra de uma vez anterior (o texto pode ter mudado de língua)
+                string texto = titulo.Text.Replace("\r", "").Replace("\n", " ");
+                if (titulo.Text != texto) titulo.Text = texto;
+
+                float umaLinha = TamanhoNumaLinha(titulo, maximo);
+                if (umaLinha >= maximo - 10F)
+                {
+                    TrocarLetra(titulo, umaLinha);
+                    return;
+                }
+
+                titulo.Text = PartirAoMeio(texto, maximo);
+                variasLinhas = true;
+            }
 
             float tamanho = maximo;
             while (tamanho > 18F)
             {
                 using (Font teste = Estilo.FonteTitulo(tamanho))
                 {
-                    Size medida = TextRenderer.MeasureText(titulo.Text, teste);
-                    if (medida.Width <= titulo.Width - 20 && medida.Height <= titulo.Height - 6) break;   // folga para as "pernas" das letras
+                    if (variasLinhas)
+                    {
+                        // o texto já tem a quebra (\n): mede as 2 linhas tal como estão
+                        Size medida = TextRenderer.MeasureText(titulo.Text, teste);
+                        if (medida.Width <= titulo.Width - 20 && medida.Height <= titulo.Height - 6) break;
+                    }
+                    else
+                    {
+                        Size medida = TextRenderer.MeasureText(titulo.Text, teste);
+                        if (medida.Width <= titulo.Width - 20 && medida.Height <= titulo.Height - 6) break;   // folga para as "pernas" das letras
+                    }
                 }
                 tamanho -= 2F;
             }
@@ -249,10 +545,12 @@ namespace LencoDosNamorados
 
             if (EmPe())
             {
-                int topo = temMiniatura ? TamanhoMiniatura() + 10 : 12;
+                // o MEIO: entre a faixa do título (em cima) e a das figuras de baixo
+                int topo = AltFaixaCima(aba, temMiniatura) + 10;
+                int baixo = AltFaixaBaixo(aba) + 10;
                 return new Rectangle(r.X + 20, r.Y + topo,
                                      Math.Max(50, r.Width - 40),
-                                     Math.Max(50, r.Height - topo - 12));
+                                     Math.Max(50, r.Height - topo - baixo));
             }
 
             int lateral = temMiniatura ? TamanhoMiniatura() + 20 : 20;
@@ -279,12 +577,30 @@ namespace LencoDosNamorados
                 Control grelha = painel.Controls[0];
                 painel.Resize += (s, e) =>
                 {
-                    // Em pé: 2 colunas x 5 linhas; deitado: 5 colunas x 2 linhas
+                    // 3 x 3 (ver ArrumarGrelhaBandeiras)
                     ArrumarGrelhaBandeiras(grelha as TableLayoutPanel);
 
-                    // vertical: espaço por cima = metade da altura que sobra
-                    int sobraAltura = painel.ClientSize.Height - grelha.Height;
-                    int cima = Math.Max(0, sobraAltura / 2);
+                    // Um BLOCO centrado na vertical, com o mesmo espaço dos dois lados:
+                    //        Escolha o idioma          (vermelho)
+                    //        [ bandeiras 3 x 3 ]
+                    //        Choose your language      (azul)
+                    int altTit = ALT_TITULO;
+                    const int espaco = 4;
+                    int bloco = altTit + espaco + grelha.Height + espaco + altTit;
+                    int topo = Math.Max(0, (painel.ClientSize.Height - bloco) / 2);
+                    int cima = topo + altTit + espaco;   // onde começam as bandeiras
+
+                    // EM PÉ: título na faixa de cima, "Choose your language" na de baixo
+                    // (entre as figuras) e as bandeiras centradas no meio
+                    Rectangle zonaCima = Rectangle.Empty, zonaBaixo = Rectangle.Empty;
+                    if (EmPe())
+                    {
+                        zonaCima = ZonaEntreFiguras(tabIdioma, false, false);
+                        zonaBaixo = ZonaEntreFiguras(tabIdioma, false, true);
+                        int meioTopo = zonaCima.Bottom - painel.Top;
+                        int meioAlt = (zonaBaixo.Top - painel.Top) - meioTopo;
+                        cima = meioTopo + Math.Max(0, (meioAlt - grelha.Height) / 2);
+                    }
 
                     // horizontal: se o ecrã for mais largo que o máximo,
                     // a sobra é dividida igualmente pelos dois lados
@@ -292,19 +608,35 @@ namespace LencoDosNamorados
                     int lado = Math.Max(0, sobraLargura / 2);
 
                     painel.Padding = new Padding(lado, cima, lado, 0);
+
+                    // Os dois títulos (posição dentro da aba, por cima do painel)
+                    int x = painel.Left + lado;
+                    int largura = painel.ClientSize.Width - 2 * lado;
+                    if (EmPe())
+                    {
+                        lblIdioma.Bounds = zonaCima;
+                        _lblIdiomaIngles.Bounds = zonaBaixo;
+                    }
+                    else
+                    {
+                        lblIdioma.SetBounds(x, painel.Top + topo, largura, altTit);
+                        _lblIdiomaIngles.SetBounds(x, painel.Top + cima + grelha.Height + espaco, largura, altTit);
+                    }
+                    PedirAjusteTitulos();
                 };
             }
         }
 
-        // Muda a grelha das bandeiras conforme o ecrã:
-        //   deitado: 5 colunas x 2 linhas (largo e baixo)
-        //   em pé:   2 colunas x 5 linhas (estreito e alto, bandeiras maiores)
+        // Arruma a grelha das bandeiras: com 9 bandeiras fica 3 x 3 (deitado e em pé).
+        // Regra geral: o número de colunas é a raiz quadrada arredondada para cima
+        // (9 -> 3, 10 a 16 -> 4); em pé, no máximo 3 colunas (o ecrã é estreito).
         // Só mexe quando a forma muda (não a cada redimensionar).
         private void ArrumarGrelhaBandeiras(TableLayoutPanel grelha)
         {
             if (grelha == null || _botoesIdioma == null) return;
 
-            int colunas = EmPe() ? 2 : 5;
+            int colunas = (int)Math.Ceiling(Math.Sqrt(_botoesIdioma.Length));
+            if (EmPe()) colunas = Math.Min(colunas, 3);
             if (grelha.ColumnCount == colunas && grelha.ColumnStyles.Count == colunas) return;
 
             int linhas = (_botoesIdioma.Length + colunas - 1) / colunas;   // 10 bandeiras / 2 = 5 linhas
@@ -404,6 +736,7 @@ namespace LencoDosNamorados
                 Postal exemplo = new Postal();
                 exemplo.Formato = (i >= 2) ? FormatoLenco.Losango : FormatoLenco.Quadrado;
                 exemplo.Figura = (i % 2 == 1) ? PosicaoFigura.Baixo : PosicaoFigura.Cima;
+                exemplo.RiscoIndice = i;   // cada modelo com um risco diferente (não 4 pássaros)
 
                 CartaoToque cartao = new CartaoToque();
                 cartao.Tag = i;   // 0 a 3 (o mesmo número que Postal.Modelo)
@@ -423,7 +756,7 @@ namespace LencoDosNamorados
             if (_cartoesModelo == null) return;
 
             Rectangle area = AreaUtil(tabModelo, false);
-            const int altTitulo = ALT_TITULO;
+            int altTitulo = AltTitulo();
             const int espaco = 24;
 
             // o maior cartão quadrado que cabe 2 vezes na largura e na altura
@@ -435,7 +768,7 @@ namespace LencoDosNamorados
             int x0 = area.X + (area.Width - largBloco) / 2;
             int y0 = area.Y + Math.Max(0, (area.Height - altBloco) / 2);
 
-            lblModelo.SetBounds(area.X, y0, area.Width, altTitulo);
+            PosicionarTitulo(lblModelo, tabModelo, false, new Rectangle(area.X, y0, area.Width, altTitulo));
 
             for (int i = 0; i < 4; i++)
             {
@@ -532,6 +865,16 @@ namespace LencoDosNamorados
             PorIcone(_btnInclinada, "inclinada");
             PorIcone(_btnLimpar, "limpar");
             PorIcone(_btnConcluir, "concluir");
+            _soIcone.Add(_btnLimpar);     // só o caixote do lixo, grande
+            _soIcone.Add(_btnConcluir);   // só o visto, grande
+            // Sem texto, o ícone fica no MEIO do botão
+            // ("Overlay" = imagem e texto no mesmo sítio; o PorIcone punha o ícone à esquerda do texto)
+            foreach (Button b in new[] { _btnLimpar, _btnConcluir })
+            {
+                b.TextImageRelation = TextImageRelation.Overlay;
+                b.ImageAlign = ContentAlignment.MiddleCenter;
+                b.Padding = Padding.Empty;
+            }
 
             MarcarBotao(_btnLimpar, false);    // desenha o ícone do Limpar
             MarcarBotao(_btnConcluir, true);   // botão principal: sempre vermelho
@@ -575,9 +918,11 @@ namespace LencoDosNamorados
             int largura = Math.Min(area.Width, 1100);
             int x = area.X + (area.Width - largura) / 2;
 
-            const int altTitulo = ALT_TITULO;
-            const int altBotao = 72;
+            int altTitulo = AltTitulo();
+            int altBotao = EmPe() ? ALT_BOTAO_PE : 72;   // em pé: botões grandes
             const int altAviso = 32;
+            LetraBotoes(EmPe() ? LETRA_BOTAO_PE : LETRA_BOTAO,
+                        _btnTeclado, _btnDedo, _btnReta, _btnInclinada, _btnLimpar, _btnConcluir);
             const int espaco = 12;
 
             // a zona de escrita fica com o espaço que sobra
@@ -590,7 +935,7 @@ namespace LencoDosNamorados
             int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
 
             // título
-            lblAssinatura.SetBounds(x, y, largura, altTitulo);
+            PosicionarTitulo(lblAssinatura, tabAssinatura, true, new Rectangle(x, y, largura, altTitulo));
             y += altTitulo + espaco;
 
             // modo: teclado / dedo (metade da largura cada)
@@ -763,7 +1108,7 @@ namespace LencoDosNamorados
             // Sem miniatura nesta aba: o lenço grande usa a página toda, centrado
             // (para avançar, a seta direita mostra "OK": ver DesenharSeta)
             Rectangle area = AreaUtil(tabPrevisualizacao, false);
-            const int altTitulo = ALT_TITULO;
+            int altTitulo = AltTitulo();
             const int margemBaixo = 16;   // a sombra do lenço não encosta à borda
 
             // O botão OK (à direita) é maior do que a seta e entra um pouco na aba:
@@ -774,7 +1119,7 @@ namespace LencoDosNamorados
             int lado = Math.Max(100, Math.Min(area.Width, area.Height - altTitulo - margemBaixo));
             int y = area.Y + Math.Max(0, (area.Height - altTitulo - lado) / 2);
 
-            lblPrevisualizacao.SetBounds(area.X, y, area.Width, altTitulo);
+            PosicionarTitulo(lblPrevisualizacao, tabPrevisualizacao, false, new Rectangle(area.X, y, area.Width, altTitulo));
             _lencoPrevisualizacao.SetBounds(area.X + (area.Width - lado) / 2, y + altTitulo, lado, lado);
         }
 
@@ -792,8 +1137,9 @@ namespace LencoDosNamorados
         // e aparece "A preparar o seu QR Code...". O envio é feito só UMA vez por visitante.
         private async void GerarQrCode()
         {
-            // Sem a chave no Email.secreto.config: QR provisório (como antes), para testar o resto
-            if (!CrisHome.Configurado())
+            // Sem a chave no Email.secreto.config, ou no modo prints (TirarPrints.bat):
+            // QR provisório, sem enviar nada para o servidor
+            if (!CrisHome.Configurado() || _modoPrints)
             {
                 MostrarQr(" ");
                 return;
@@ -878,7 +1224,7 @@ namespace LencoDosNamorados
             }
 
             Rectangle area = AreaUtil(tabExportar, true);
-            const int altTitulo = ALT_TITULO;
+            int altTitulo = AltTitulo();
             int margem = 20;
             int ladoPequeno = Math.Max(120, Math.Min(220, area.Width / 4));    // lenço
             int ladoGrande = Math.Max(100, Math.Min(area.Height - altTitulo - 90,
@@ -911,13 +1257,15 @@ namespace LencoDosNamorados
         private void PosicionarPassoExportarEmPe()
         {
             Rectangle area = AreaUtil(tabExportar, false);
-            const int altTitulo = ALT_TITULO;
+            int altTitulo = AltTitulo();
             const int margem = 24;
-            const int altBotao = 84;
 
             int ladoPequeno = Math.Max(160, Math.Min(280, area.Width / 3));   // lenço
-            int largBotao = ladoPequeno + 40;
-            int altLinhaBaixo = Math.Max(ladoPequeno, 2 * altBotao + 16);     // lenço ao lado dos 2 botões
+            // Terminar BEM grande, da mesma altura do lenço ao lado: é para acabar!
+            int altBotao = ladoPequeno;
+            int largBotao = Math.Min(area.Width - ladoPequeno - margem, 460);
+            LetraBotoes(34F, _btnTerminar);
+            int altLinhaBaixo = Math.Max(ladoPequeno, altBotao);   // lenço ao lado do Terminar
 
             // QR Code: o maior quadrado que cabe, deixando espaço para a linha de baixo
             int ladoGrande = Math.Min(area.Width * 85 / 100,
@@ -927,7 +1275,7 @@ namespace LencoDosNamorados
             int altTotal = altTitulo + ladoGrande + margem + altLinhaBaixo;
             int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
 
-            lblExportar.SetBounds(area.X, y, area.Width, altTitulo);
+            PosicionarTitulo(lblExportar, tabExportar, false, new Rectangle(area.X, y, area.Width, altTitulo));
             y += altTitulo;
 
             _pictureBoxQrcode.SetBounds(area.X + (area.Width - ladoGrande) / 2, y, ladoGrande, ladoGrande);
@@ -937,8 +1285,11 @@ namespace LencoDosNamorados
             int largLinha = ladoPequeno + margem + largBotao;
             int x = area.X + (area.Width - largLinha) / 2;
             _lencoExportar.SetBounds(x, y, ladoPequeno, ladoPequeno);
-            // (o botão Terminar fica por baixo deste: ver PosicionarBotaoTerminar)
-            _btnGerarQrcode.SetBounds(x + ladoPequeno + margem, y, largBotao, altBotao);
+            // O Terminar não pode passar o lenço desenhado (o lenço tem uma folga
+            // à volta, para os festões e a sombra): fica um pouco mais baixo e alinhado
+            int folga = ladoPequeno * 8 / 100;
+            // (o botão Terminar fica no lugar deste: ver PosicionarBotaoTerminar)
+            _btnGerarQrcode.SetBounds(x + ladoPequeno + margem, y + folga, largBotao, altBotao - 2 * folga);
         }
 
         // ============================================================
@@ -992,8 +1343,8 @@ namespace LencoDosNamorados
             _btnDedo.Text = Idioma.T("assin_dedo");
             _btnReta.Text = Idioma.T("assin_reta");
             _btnInclinada.Text = Idioma.T("assin_inclinada");
-            _btnLimpar.Text = Idioma.T("btn_limpar");
-            _btnConcluir.Text = Idioma.T("btn_concluir");
+            _btnLimpar.Text = "";      // só ícone (ver _soIcone)
+            _btnConcluir.Text = "";
             _btnGerarQrcode.Text = Idioma.T("btn_gerar_qr");
             _areaDesenho.Dica = Idioma.T("assin_dica_dedo");
             _teclado.AtualizarTextos(Idioma.T("tecla_espaco"), Idioma.T("tecla_apagar"));

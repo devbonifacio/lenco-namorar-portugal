@@ -56,6 +56,17 @@ namespace LencoDosNamorados
             controlo.Resize += (s, e) => controlo.Invalidate();   // o tamanho das figuras acompanha o ecrã
         }
 
+        // Tamanho das figuras: 22% do lado mais pequeno da aba (entre 90 e 260 píxeis).
+        // Em pé (aba mais alta do que larga) ficam com 17%, para sobrar espaço
+        // para o título numa linha só, entre as figuras.
+        // Público: o assistente usa-o para NÃO pôr títulos nem botões por cima das figuras.
+        public const int MARGEM = 8;
+        public static int Tamanho(Size area)
+        {
+            int percentagem = area.Height > area.Width ? 17 : 22;
+            return Math.Max(90, Math.Min(260, Math.Min(area.Width, area.Height) * percentagem / 100));
+        }
+
         // ------------------------------------------------------------
         //  Desenha as figuras nos cantos da área indicada
         // ------------------------------------------------------------
@@ -63,9 +74,8 @@ namespace LencoDosNamorados
         {
             if (area.Width < 200 || area.Height < 200) return;
 
-            // Tamanho das figuras: 22% do lado mais pequeno da aba (entre 90 e 260 píxeis)
-            int tam = Math.Max(90, Math.Min(260, Math.Min(area.Width, area.Height) * 22 / 100));
-            const int margem = 8;
+            int tam = Tamanho(area.Size);
+            const int margem = MARGEM;
 
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
