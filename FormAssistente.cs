@@ -117,6 +117,11 @@ namespace LencoDosNamorados
 
             // Tela cheia ao abrir + recalcular as posições sempre que o tamanho mudar
             this.Load += (s, e) => { Tela.TelaCheia(this); PosicionarControles(); };
+
+            // Aparecer SUAVE: a janela começa invisível e aparece num fade de ~0,2 s,
+            // depois de tudo arrumado (assim não se vê a janela a "montar-se")
+            this.Opacity = 0;
+            this.Shown += (s, e) => { if (_modoPrints) Opacity = 1; else Tela.AparecerSuave(this); };
             this.Resize += (s, e) => PosicionarControles();
 
             // Começa com a bandeira do idioma que já estava ativo
@@ -264,7 +269,7 @@ namespace LencoDosNamorados
             _lblIdiomaIngles.Height = ALT_TITULO;
             _lblIdiomaIngles.TextAlign = ContentAlignment.MiddleCenter;
             _lblIdiomaIngles.Font = Estilo.FonteTitulo(TAM_LETRA_TITULO * 0.85f);
-            _lblIdiomaIngles.ForeColor = Estilo.Azul;
+            _lblIdiomaIngles.ForeColor = Estilo.AzulTexto;
             _lblIdiomaIngles.BackColor = Color.Transparent;
             _lblIdiomaIngles.Text = "Choose your language";
             tabIdioma.Controls.Add(_lblIdiomaIngles);

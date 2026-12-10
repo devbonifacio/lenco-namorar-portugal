@@ -10,9 +10,14 @@ namespace LencoDosNamorados
         private FundoVideo fundo;
         private bool assistenteAberto = false;
 
+        // "Capa" de linho por cima de tudo enquanto o vídeo carrega.
+        // Sem ela via-se: preto (o vídeo ainda a arrancar) -> branco -> programa.
+        private Panel _capa;
+
         public Form1()
         {
             InitializeComponent();
+            this.BackColor = Estilo.Linho;   // nunca mostrar o branco/cinzento do Windows
 
             // Caminho do vídeo
             string caminhoVideo = Path.Combine(
@@ -27,6 +32,21 @@ namespace LencoDosNamorados
 
             this.Controls.Add(fundo);
             fundo.SendToBack();
+
+            // Capa: linho com a borda de festões (igual ao resto da aplicação)
+            _capa = new Panel();
+            _capa.Dock = DockStyle.Fill;
+            _capa.BackColor = Estilo.Linho;
+            _capa.Paint += (s, e) => Estilo.DesenharBorda(e.Graphics, _capa.ClientRectangle);
+            this.Controls.Add(_capa);
+            _capa.BringToFront();
+
+            // Tira a capa quando o vídeo está pronto (ou ao fim de 3 s, por segurança)
+            fundo.VideoPronto += (s, e) => TirarCapa();
+            Timer seguranca = new Timer();
+            seguranca.Interval = 3000;
+            seguranca.Tick += (s, e) => { seguranca.Stop(); seguranca.Dispose(); TirarCapa(); };
+            seguranca.Start();
 
             // Detetar toque em qualquer parte do fundo
             fundo.ToqueNoFundo += (s, e) =>
@@ -49,8 +69,26 @@ namespace LencoDosNamorados
         {
             // Abrir em ecrã inteiro
             Tela.TelaCheia(this);
+            fundo.Comecar();   // já com o tamanho final: escolhe o vídeo (vertical ou deitado)
 
             PosicionarBotao();
+        }
+
+        private void TirarCapa()
+        {
+            if (_capa == null) return;
+            // espera um instante para o vídeo pintar o 1.º quadro por baixo da capa
+            Timer t = new Timer();
+            t.Interval = 120;
+            t.Tick += (s, e) =>
+            {
+                t.Stop(); t.Dispose();
+                if (_capa == null) return;
+                Controls.Remove(_capa);
+                _capa.Dispose();
+                _capa = null;
+            };
+            t.Start();
         }
 
         // Posicionamento do botão (mantido por segurança)

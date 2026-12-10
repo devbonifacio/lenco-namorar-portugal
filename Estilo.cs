@@ -11,6 +11,8 @@ namespace LencoDosNamorados
         public static readonly Color Linho    = Color.FromArgb(251, 248, 241);
         public static readonly Color Vermelho = Color.FromArgb(200, 40, 50);
         public static readonly Color Azul     = Color.FromArgb(42, 167, 201);
+        // Azul mais escuro para TEXTO em inglês (subtítulos): lê-se melhor em letra pequena (é o do vídeo)
+        public static readonly Color AzulTexto = Color.FromArgb(30, 118, 170);
         public static readonly Color Laranja  = Color.FromArgb(232, 120, 40);
         public static readonly Color Verde    = Color.FromArgb(80, 160, 70);
         public static readonly Color Roxo     = Color.FromArgb(150, 70, 160);

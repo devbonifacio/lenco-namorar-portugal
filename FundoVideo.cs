@@ -15,41 +15,94 @@ namespace LencoDosNamorados
 
         public event EventHandler ToqueNoFundo;
 
+        // Avisa quando o vídeo já está a dar (o Form1 só tira a "capa" nessa altura)
+        public event EventHandler VideoPronto;
+        private bool _avisouPronto = false;
+
         // Ecrã em pé (totem vertical)? E estamos a usar o vídeo vertical?
         private bool _emPe;
         private bool _videoVertical;
+        private readonly string _caminhoBase;   // o vídeo deitado (o vertical tem "_vertical" no nome)
+        private bool _iniciado = false;
 
         public FundoVideo(string caminhoVideo)
         {
-            // EM PÉ: se existir a versão vertical do vídeo (mesmo nome + "_vertical"),
-            // usa essa. Ex.: Video_da_Tela_Inicial.mp4 -> Video_da_Tela_Inicial_vertical.mp4
-            _emPe = Tela.EmPe();   // totem vertical (ou o modo de teste --vertical)
-            if (_emPe)
-            {
-                string vertical = Path.Combine(Path.GetDirectoryName(caminhoVideo),
-                    Path.GetFileNameWithoutExtension(caminhoVideo) + "_vertical" + Path.GetExtension(caminhoVideo));
-                if (File.Exists(vertical))
-                {
-                    caminhoVideo = vertical;
-                    _videoVertical = true;
-                }
-            }
+            _caminhoBase = caminhoVideo;
 
             Controls.Add(new FaixaBorda(DockStyle.Top));
             Controls.Add(new FaixaBorda(DockStyle.Bottom));
             Controls.Add(new FaixaBorda(DockStyle.Left));
             Controls.Add(new FaixaBorda(DockStyle.Right));
 
-            if (File.Exists(caminhoVideo))
+            Click += (s, e) => ToqueNoFundo?.Invoke(this, EventArgs.Empty);
+        }
+
+        // ------------------------------------------------------------
+        //  O vídeo escolhe-se pela FORMA DA JANELA, não pelo ecrã do Windows:
+        //  janela mais alta do que larga -> vídeo vertical.
+        //  (Antes perguntava-se ao "ecrã principal" do Windows: com 2 monitores,
+        //   ou com o ecrã rodado, a resposta podia estar errada e aparecia o vídeo
+        //   deitado esticado e cortado.)  Se a janela rodar, o vídeo troca sozinho.
+        // ------------------------------------------------------------
+        // O Form1 chama isto depois de pôr a janela em ecrã inteiro
+        // (antes disso o tamanho ainda é o do Designer e o vídeo ia arrancar duas vezes)
+        private bool _podeComecar = false;
+        public void Comecar()
+        {
+            _podeComecar = true;
+            OnSizeChanged(EventArgs.Empty);
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            if (!_podeComecar || Width < 50 || Height < 50) return;
+
+            bool emPe = Height > Width;
+            if (_iniciado && emPe == _emPe) return;
+            _emPe = emPe;
+            _iniciado = true;
+            EscolherEComecarVideo();
+        }
+
+        private void EscolherEComecarVideo()
+        {
+            // largar o vídeo anterior (se a janela rodou)
+            if (_host != null)
             {
-                TentarVideo(caminhoVideo);
-            }
-            else
-            {
-                UsarPlanoB();
+                try { _video.Stop(); _video.Close(); } catch (Exception) { }
+                Controls.Remove(_host);
+                _host.Dispose();
+                _host = null;
+                _video = null;
             }
 
-            Click += (s, e) => ToqueNoFundo?.Invoke(this, EventArgs.Empty);
+            // EM PÉ: se existir a versão vertical do vídeo (mesmo nome + "_vertical"), usa essa.
+            // Ex.: Video_da_Tela_Inicial.mp4 -> Video_da_Tela_Inicial_vertical.mp4
+            string caminho = _caminhoBase;
+            _videoVertical = false;
+            if (_emPe)
+            {
+                string vertical = Path.Combine(Path.GetDirectoryName(_caminhoBase),
+                    Path.GetFileNameWithoutExtension(_caminhoBase) + "_vertical" + Path.GetExtension(_caminhoBase));
+                if (File.Exists(vertical))
+                {
+                    caminho = vertical;
+                    _videoVertical = true;
+                }
+            }
+
+            if (File.Exists(caminho) && !_usandoPlanoB)
+                TentarVideo(caminho);
+            else
+                UsarPlanoB();
+        }
+
+        private void AvisarPronto()
+        {
+            if (_avisouPronto) return;
+            _avisouPronto = true;
+            VideoPronto?.Invoke(this, EventArgs.Empty);
         }
 
         private void TentarVideo(string caminhoVideo)
@@ -82,6 +135,9 @@ namespace LencoDosNamorados
                 };
 
                 _video.MediaFailed += (s, e) => UsarPlanoB();
+
+                // o 1.º quadro já está desenhado: pode-se mostrar a janela
+                _video.MediaOpened += (s, e) => BeginInvoke(new Action(AvisarPronto));
 
                 _video.Loaded += (s, e) => _video.Play();
 
@@ -135,6 +191,7 @@ namespace LencoDosNamorados
 
             Controls.Add(_planoB);
             _planoB.BringToFront();
+            AvisarPronto();   // sem vídeo: o plano B já está pronto
         }
 
         protected override void OnVisibleChanged(EventArgs e)

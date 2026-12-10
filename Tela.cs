@@ -59,11 +59,36 @@ namespace LencoDosNamorados
         public static bool SimularVertical = false;
 
         // O ecrã está EM PÉ? (totem vertical, ou o modo de teste)
+        // Pergunta ao ecrã ONDE A APLICAÇÃO ESTÁ (não ao "ecrã principal" do Windows:
+        // com 2 monitores, ou um deles rodado, a resposta do principal pode estar errada)
         public static bool EmPe()
         {
             if (SimularVertical) return true;
-            Rectangle ecra = Screen.PrimaryScreen.Bounds;
+            Rectangle ecra = EcraDaAplicacao().Bounds;
             return ecra.Height > ecra.Width;
+        }
+
+        private static Screen EcraDaAplicacao()
+        {
+            foreach (Form f in Application.OpenForms)
+                if (f.Visible || f.IsHandleCreated) return Screen.FromControl(f);
+            return Screen.PrimaryScreen;
+        }
+
+        // Faz a janela aparecer num fade rápido (0 -> 100% em ~0,2 s)
+        public static void AparecerSuave(Form form)
+        {
+            Timer t = new Timer();
+            t.Interval = 15;
+            int espera = 3;   // 3 voltas (~45 ms) para a janela acabar de se arrumar
+            t.Tick += (s, e) =>
+            {
+                if (espera-- > 0) return;
+                if (form.IsDisposed) { t.Stop(); t.Dispose(); return; }
+                form.Opacity = System.Math.Min(1.0, form.Opacity + 0.12);
+                if (form.Opacity >= 1.0) { t.Stop(); t.Dispose(); }
+            };
+            t.Start();
         }
     }
 }

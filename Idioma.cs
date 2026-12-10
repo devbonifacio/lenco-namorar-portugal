@@ -15,7 +15,7 @@ namespace LencoDosNamorados
         {
             { "pt", new Dictionary<string, string>
                 {
-                    { "titulo_janela", "Lenço dos Namorados" },
+                    { "titulo_janela", "Lenço Namorar Portugal" },
                     { "aba_idioma", "Idioma" },
                     { "aba_modelo", "Modelo" },
                     { "aba_mensagem", "Mensagem" },
@@ -25,14 +25,14 @@ namespace LencoDosNamorados
                     { "idioma_com_nomes", "Com nomes" },   // opção: nomes por baixo das bandeiras
                     { "idioma_so_bandeiras", "Só bandeiras" },
                     { "lbl_modelo", "Escolha o modelo do lenço" },
-                    { "lbl_previsualizacao", "Veja como fica o seu lenço" },
-                    { "lbl_exportar", "Guarde o seu lenço" },
+                    { "lbl_previsualizacao", "O seu Lenço Namorar Portugal está pronto!" },
+                    { "lbl_exportar", "Guarde o seu Lenço Namorar Portugal" },
                     { "para", "Para:" },
                     { "de", "De:" },
                     { "mensagem", "Mensagem:" },
                     // Passos Modelo e Assinatura
                     { "aba_assinatura", "Assinatura" },
-                    { "lbl_assinatura", "Assine o seu lenço" },
+                    { "lbl_assinatura", "Que nome quer bordar no seu Lenço Namorar Portugal?" },
                     { "formato_quadrado", "Quadrado" },
                     { "formato_losango", "Losango" },
                     { "figura_cima", "Figura em cima" },
@@ -53,27 +53,32 @@ namespace LencoDosNamorados
                     { "qr_a_preparar", "A preparar o seu QR Code…" },
                     { "qr_erro", "Não foi possível criar o QR Code. Verifique a ligação à internet." },
                     { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Textos novos das clientes (versão PT; as outras línguas usam o inglês até chegarem as traduções)
+                    { "qr_instrucao", "Leia o código QR com a câmara do seu telemóvel para descarregar a sua criação." },
+                    { "email_consentimento", "Autorizo a Crishome a usar o meu endereço de e-mail exclusivamente para me enviar o ficheiro do Lenço dos Namorados que acabei de criar." },
+                    { "email_falta_consentimento", "Para enviar, marque primeiro a autorização." },
+                    { "fim_creditos", "Aplicação desenvolvida por estudantes da EPATV, em parceria com a Crishome." },
                     // Passo Grafismo
                     { "aba_grafismo", "Desenho" },
                     { "lbl_grafismo", "Escolha o desenho do lenço" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Terminar" },
-                    { "fim_obrigado", "Obrigado pela visita!" },
-                    { "fim_texto", "Esperamos que goste do seu Lenço dos Namorados." },
+                    { "fim_obrigado", "Obrigado/a por criar a sua mensagem de amor connosco!" },
+                    { "fim_texto", "Esperamos que tenha gostado de criar o seu Lenço Namorar Portugal e que leve consigo um pouco das tradições do Minho, Portugal!" },
                     { "fim_contagem", "A voltar ao início em {0}..." },
                     { "fim_recomecar", "Começar de novo" },
                     { "btn_gerar_qr", "Gerar QR Code" },
                     // Passo Email (opcional)
                     { "aba_email", "Email" },
-                    { "lbl_email", "Escreva o seu email para receber o postal" },
+                    { "lbl_email", "Receba o seu Lenço Namorar Portugal por email" },
                     { "email_exemplo", "nome@exemplo.com" },
                     { "email_enviar", "Enviar" },
                     { "email_invalido", "Este email não parece correto. Confirme, por favor." },
                     { "email_a_enviar", "A enviar..." },
                     { "email_enviado", "Postal enviado! Veja a sua caixa de correio." },
                     { "email_erro", "Não foi possível enviar agora. Tente outra vez ou continue com a seta." },
-                    { "email_assunto", "O seu Lenço dos Namorados" },
-                    { "email_corpo", "Olá!\n\nEm anexo está o postal que criou com o Lenço dos Namorados.\n\nObrigado pela visita!" },
+                    { "email_assunto", "O seu Lenço Namorar Portugal" },
+                    { "email_corpo", "Olá!\n\nEm anexo está o Lenço Namorar Portugal que criou.\n\nObrigado/a por criar a sua mensagem de amor connosco!" },
                     { "frase_1", "Amor para sempre" },
                     { "frase_2", "Guardado no coração" },
                     { "frase_3", "Do Minho com carinho" },
@@ -417,24 +422,24 @@ namespace LencoDosNamorados
             },
             { "en", new Dictionary<string, string>
                 {
-                    { "titulo_janela", "Lenço dos Namorados" },
+                    { "titulo_janela", "Lenço Namorar Portugal" },
                     { "aba_idioma", "Language" },
                     { "aba_modelo", "Design" },
                     { "aba_mensagem", "Message" },
                     { "aba_previsualizacao", "Preview" },
                     { "aba_exportar", "Export" },
-                    { "lbl_idioma", "Choose the language" },
+                    { "lbl_idioma", "Choose your language" },
                     { "idioma_com_nomes", "With names" },   // opção: nomes por baixo das bandeiras
                     { "idioma_so_bandeiras", "Flags only" },
-                    { "lbl_modelo", "Choose the handkerchief design" },
-                    { "lbl_previsualizacao", "This is how your handkerchief looks" },
-                    { "lbl_exportar", "Save your handkerchief" },
+                    { "lbl_modelo", "Choose the shape of your Love handkerchief" },
+                    { "lbl_previsualizacao", "Your Love handkerchief is ready!" },
+                    { "lbl_exportar", "Save your Love handkerchief" },
                     { "para", "To:" },
                     { "de", "From:" },
                     { "mensagem", "Message:" },
                     // Passos Modelo e Assinatura
                     { "aba_assinatura", "Signature" },
-                    { "lbl_assinatura", "Sign your handkerchief" },
+                    { "lbl_assinatura", "What name would you like to embroider on your Love handkerchief?" },
                     { "formato_quadrado", "Square" },
                     { "formato_losango", "Diamond" },
                     { "figura_cima", "Figure on top" },
@@ -450,32 +455,37 @@ namespace LencoDosNamorados
                     { "tecla_apagar", "Delete" },
                     { "assin_vazia", "Write or draw your name first" },
                     // Passo Frase (frases PROVISÓRIAS: trocar pelas das clientes)
-                    { "lbl_frase", "Choose a phrase" },
+                    { "lbl_frase", "Choose your Love message" },
                     // QR Code (servidor CrisHome)
                     { "qr_a_preparar", "Preparing your QR code…" },
                     { "qr_erro", "The QR code could not be created. Please check the internet connection." },
                     { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
+                    // Textos novos das clientes
+                    { "qr_instrucao", "Scan the QR code with your phone’s camera to download your creation." },
+                    { "email_consentimento", "I agree that Crishome may use my email address for the sole purpose of sending me the file of the Love Handkerchief I have just created." },
+                    { "email_falta_consentimento", "To send, please tick the authorisation box first." },
+                    { "fim_creditos", "App developed by EPATV students in partnership with Crishome." },
                     // Passo Grafismo
                     { "aba_grafismo", "Design" },
-                    { "lbl_grafismo", "Choose the handkerchief motif" },
+                    { "lbl_grafismo", "Choose the design for your Love handkerchief" },
                     // Ecrã final (agradecimento)
                     { "btn_terminar", "Finish" },
-                    { "fim_obrigado", "Thank you for visiting!" },
-                    { "fim_texto", "We hope you enjoy your Lenço dos Namorados." },
+                    { "fim_obrigado", "Thank you for creating your love message with us!" },
+                    { "fim_texto", "We hope you have enjoyed creating your Love Handkerchief and that you will take a little of the Minho traditions home with you." },
                     { "fim_contagem", "Returning to the start in {0}..." },
                     { "fim_recomecar", "Start again" },
                     { "btn_gerar_qr", "Generate QR code" },
                     // Passo Email (opcional)
                     { "aba_email", "Email" },
-                    { "lbl_email", "Enter your email to receive the postcard" },
+                    { "lbl_email", "Get your Love handkerchief by email" },
                     { "email_exemplo", "name@example.com" },
                     { "email_enviar", "Send" },
                     { "email_invalido", "This email doesn't look right. Please check it." },
                     { "email_a_enviar", "Sending..." },
                     { "email_enviado", "Postcard sent! Check your inbox." },
                     { "email_erro", "It couldn't be sent right now. Try again or continue with the arrow." },
-                    { "email_assunto", "Your Lenço dos Namorados" },
-                    { "email_corpo", "Hello!\n\nAttached is the postcard you created with the Lenço dos Namorados.\n\nThank you for your visit!" },
+                    { "email_assunto", "Your Love Handkerchief" },
+                    { "email_corpo", "Hello!\n\nAttached is the Love Handkerchief you created.\n\nThank you for creating your love message with us!" },
                     { "frase_1", "Love forever" },
                     { "frase_2", "Kept in my heart" },
                     { "frase_3", "From Minho with love" },
@@ -619,17 +629,35 @@ namespace LencoDosNamorados
         };
 
         // Devolve o texto da chave no idioma atual.
-        // Se faltar a tradução, usa o português; se nem isso existir, mostra a própria chave
+        // Se faltar a tradução, usa o inglês (ou o português); se nem isso existir, mostra a própria chave
         // (assim nunca dá erro e vês logo qual o texto que falta).
         public static string T(string chave)
         {
             if (_textos.TryGetValue(Atual, out var tabela) && tabela.TryGetValue(chave, out var texto))
                 return texto;
 
+            // Texto novo ainda sem tradução: em inglês um turista percebe (melhor do que em português)
+            if (Atual != "pt" && _textos["en"].TryGetValue(chave, out var textoEn))
+                return textoEn;
+
             if (_textos["pt"].TryGetValue(chave, out var textoPt))
                 return textoPt;
 
             return chave;
+        }
+
+        // Vale a pena mostrar a linha em inglês por baixo? Só se o texto de cima não for já inglês
+        // (em inglês, ou numa língua em que este texto ainda não foi traduzido).
+        public static bool MostrarIngles(string chave)
+        {
+            return Atual != "en" && T(chave) != TIngles(chave);
+        }
+
+        // O texto SEMPRE em inglês (para o subtítulo azul por baixo de cada título)
+        public static string TIngles(string chave)
+        {
+            if (_textos["en"].TryGetValue(chave, out var texto)) return texto;
+            return T(chave);
         }
     }
 }

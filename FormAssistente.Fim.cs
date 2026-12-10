@@ -20,6 +20,7 @@ namespace LencoDosNamorados
         private Button _btnTerminar;                          // no passo Exportar
         private Panel _painelFim;                             // o ecrã final
         private Label _lblFimTitulo, _lblFimTexto, _lblFimContagem;
+        private Label _lblFimTextoEn, _lblFimCreditos;   // texto em inglês + "Aplicação desenvolvida por estudantes da EPATV..."
         private MiniaturaLenco _lencoFim;
         private Button _btnRecomecar;
         private Timer _timerFim;
@@ -73,6 +74,22 @@ namespace LencoDosNamorados
             _lblFimTexto.ForeColor = Estilo.Vermelho;
             _lblFimTexto.BackColor = Color.Transparent;
 
+            // O mesmo texto em inglês, mais pequeno e a azul (como os subtítulos)
+            _lblFimTextoEn = new Label();
+            _lblFimTextoEn.AutoSize = false;
+            _lblFimTextoEn.TextAlign = ContentAlignment.TopCenter;
+            _lblFimTextoEn.Font = new Font("Segoe UI", 17F, FontStyle.Italic);
+            _lblFimTextoEn.ForeColor = Estilo.AzulTexto;
+            _lblFimTextoEn.BackColor = Color.Transparent;
+
+            // Créditos (pedido das clientes): quem fez a aplicação
+            _lblFimCreditos = new Label();
+            _lblFimCreditos.AutoSize = false;
+            _lblFimCreditos.TextAlign = ContentAlignment.MiddleCenter;
+            _lblFimCreditos.Font = new Font("Segoe UI", 13F);
+            _lblFimCreditos.ForeColor = Color.FromArgb(130, 95, 95);
+            _lblFimCreditos.BackColor = Color.Transparent;
+
             // "A voltar ao início em 10..."
             _lblFimContagem = new Label();
             _lblFimContagem.AutoSize = false;
@@ -87,7 +104,8 @@ namespace LencoDosNamorados
 
             _painelFim.Controls.AddRange(new Control[]
             {
-                _lblFimTitulo, _lencoFim, _lblFimTexto, _lblFimContagem, _btnRecomecar
+                _lblFimTitulo, _lencoFim, _lblFimTexto, _lblFimTextoEn, _lblFimContagem, _btnRecomecar,
+                _lblFimCreditos
             });
             this.Controls.Add(_painelFim);
             _painelFim.Resize += (s, e) => PosicionarEcraFim();
@@ -113,34 +131,49 @@ namespace LencoDosNamorados
 
         // ============================================================
         //  POSICIONAR o ecrã final, de cima para baixo, tudo centrado:
-        //    Obrigado pela visita!
+        //    Obrigado/a por criar a sua mensagem de amor connosco!
+        //    Thank you for creating your love message with us!   (azul)
         //         [ lenço ]
-        //    Esperamos que goste...
+        //    Esperamos que tenha gostado...
+        //    We hope you have enjoyed...                          (azul)
         //    A voltar ao início em 10...
         //       [ Começar de novo ]
+        //    Aplicação desenvolvida por estudantes da EPATV...   (pequeno, em baixo)
         // ============================================================
         private void PosicionarEcraFim()
         {
             if (_painelFim == null) return;
 
             Rectangle r = _painelFim.ClientRectangle;
-            int largura = Math.Min(r.Width - 200, 1200);
+            bool emPe = EmPe();
+            bool comIngles = Idioma.MostrarIngles("fim_texto");
+            int largura = Math.Min(r.Width - (emPe ? 140 : 200), 1300);
             int x = r.X + (r.Width - largura) / 2;
 
-            const int altTitulo = 150;   // alto: a letra manuscrita tem "pernas" compridas (g, p)
-            int altTexto = EmPe() ? 120 : 60;   // em pé o texto parte em 2 linhas (não fica cortado)
+            // letras: em pé maiores (lê-se de pé, a um metro)
+            TrocarLetraSegoe(_lblFimTexto, emPe ? 21F : 17F, FontStyle.Regular);
+            TrocarLetraSegoe(_lblFimTextoEn, emPe ? 17F : 14F, FontStyle.Italic);
+            TrocarLetraSegoe(_lblFimCreditos, emPe ? 13F : 11F, FontStyle.Regular);
+
+            int altSub = Idioma.MostrarIngles("fim_obrigado") ? (emPe ? ALT_SUB_PE : 44) : 0;
+            int altTitulo = (emPe ? 230 : 120) + altSub;   // a letra manuscrita tem "pernas" compridas
+            int altTexto = AlturaTexto(_lblFimTexto, largura);
+            int altTextoEn = comIngles ? AlturaTexto(_lblFimTextoEn, largura) : 0;
             const int altContagem = 40;
-            const int altBotao = 76;
+            int altBotao = emPe ? 90 : 70;
+            int altCreditos = AlturaTexto(_lblFimCreditos, largura);
             const int espaco = 16;
+            int figuras = FigurasFundo.Tamanho(r.Size);   // não tapar as figuras dos cantos de baixo
 
-            // O lenço fica com o espaço que sobra (no máximo 40% da altura)
-            int ladoLenco = r.Height - altTitulo - altTexto - altContagem - altBotao - 6 * espaco - 80;
-            ladoLenco = Math.Max(120, Math.Min(ladoLenco, r.Height * 40 / 100));
+            // O lenço fica com o espaço que sobra (no máximo 36% da altura)
+            int resto = altTitulo + altTexto + altTextoEn + altContagem + altBotao + 6 * espaco;
+            int ladoLenco = r.Height - resto - altCreditos - figuras - 60;
+            ladoLenco = Math.Max(140, Math.Min(ladoLenco, r.Height * 36 / 100));
 
-            int altTotal = altTitulo + ladoLenco + altTexto + altContagem + altBotao + 4 * espaco;
-            int y = r.Y + Math.Max(20, (r.Height - altTotal) / 2);
+            int altTotal = resto + ladoLenco;
+            int y = r.Y + Math.Max(30, (r.Height - altCreditos - figuras - altTotal) / 2);
 
-            _lblFimTitulo.SetBounds(x, y, largura, altTitulo);
+            PosicionarTituloComSubtitulo(_lblFimTitulo, new Rectangle(x, y, largura, altTitulo), altSub);
             AjustarLetraTitulo(_lblFimTitulo, 54F);   // começa em 54 e diminui até caber (largura E altura)
             y += altTitulo + espaco;
 
@@ -148,13 +181,39 @@ namespace LencoDosNamorados
             y += ladoLenco + espaco;
 
             _lblFimTexto.SetBounds(x, y, largura, altTexto);
-            y += altTexto + espaco;
+            y += altTexto;
+            _lblFimTextoEn.Visible = comIngles;
+            _lblFimTextoEn.SetBounds(x, y, largura, altTextoEn);
+            y += altTextoEn + espaco;
 
             _lblFimContagem.SetBounds(x, y, largura, altContagem);
             y += altContagem + espaco;
 
-            int largBotao = 360;
+            int largBotao = emPe ? 420 : 360;
+            LetraBotoes(emPe ? 20F : LETRA_BOTAO, _btnRecomecar);
             _btnRecomecar.SetBounds(r.X + (r.Width - largBotao) / 2, y, largBotao, altBotao);
+
+            // créditos sempre colados em baixo, entre as figuras dos cantos
+            int largCreditos = Math.Max(300, r.Width - 2 * (figuras + 60));
+            _lblFimCreditos.SetBounds(r.X + (r.Width - largCreditos) / 2,
+                                      r.Bottom - 40 - Math.Max(altCreditos, figuras / 2) - altCreditos / 2,
+                                      largCreditos, altCreditos + 10);
+        }
+
+        // Altura que um texto precisa para caber nesta largura (pode partir em várias linhas)
+        private int AlturaTexto(Label l, int largura)
+        {
+            if (string.IsNullOrEmpty(l.Text)) return 0;
+            Size m = TextRenderer.MeasureText(l.Text, l.Font, new Size(largura - 10, 9999), TextFormatFlags.WordBreak);
+            return m.Height + 8;
+        }
+
+        private void TrocarLetraSegoe(Label l, float tamanho, FontStyle estilo)
+        {
+            if (Math.Abs(l.Font.Size - tamanho) < 0.1f && l.Font.Style == estilo) return;
+            Font antiga = l.Font;
+            l.Font = new Font("Segoe UI", tamanho, estilo);
+            antiga.Dispose();
         }
 
         // ============================================================
@@ -211,6 +270,11 @@ namespace LencoDosNamorados
             _lblFimTitulo.Text = Idioma.T("fim_obrigado");
             AjustarLetraTitulo(_lblFimTitulo, 54F);
             _lblFimTexto.Text = Idioma.T("fim_texto");
+            _lblFimTextoEn.Text = Idioma.TIngles("fim_texto");
+            // créditos: na língua escolhida e, por baixo, em inglês
+            string creditos = Idioma.T("fim_creditos");
+            string creditosEn = Idioma.TIngles("fim_creditos");
+            _lblFimCreditos.Text = creditos == creditosEn ? creditos : creditos + "\n" + creditosEn;
             _btnRecomecar.Text = Idioma.T("fim_recomecar");
             AtualizarContagemFim();
         }
