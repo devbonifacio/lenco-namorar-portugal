@@ -37,6 +37,9 @@ namespace LencoDosNamorados
         // Tamanho da imagem do lenço (em píxeis)
         private const int TAMANHO_IMAGEM = 1200;
 
+        // Email "marcador" quando o visitante não deu email (ver LinhaDados)
+        private const string EMAIL_SEM_EMAIL = "sem-email@exemplo.pt";
+
         // Um só HttpClient para a aplicação toda (é o recomendado).
         // AllowAutoRedirect = false: a chave nunca é enviada para outro servidor.
         private static readonly HttpClient Cliente = new HttpClient(new HttpClientHandler
@@ -119,7 +122,12 @@ namespace LencoDosNamorados
         {
             string nome = postal.AssinaturaComDedo ? "" : postal.AssinaturaTexto;
             if (string.IsNullOrWhiteSpace(nome)) nome = "Visitante";
-            return Limpar(nome) + ";" + Limpar(postal.Email) + ";lenco.png";
+
+            // O servidor RECUSA a entrega sem email. Quando o passo do email está desligado
+            // (ou o visitante não deu email), vai este "marcador": é claramente falso e,
+            // na lista de entregas, vê-se logo que este visitante não deixou email.
+            string email = string.IsNullOrWhiteSpace(postal.Email) ? EMAIL_SEM_EMAIL : postal.Email;
+            return Limpar(nome) + ";" + Limpar(email) + ";lenco.png";
         }
 
         // Tira o ";" e as mudanças de linha (iam estragar o formato do .txt)

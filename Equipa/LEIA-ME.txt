@@ -1,0 +1,8 @@
+Ecrã "Conheça a equipa"
+=======================
+equipa.jpg          -> a foto da equipa (pode ser trocada por outra com o mesmo nome)
+logo_crishome.png   -> logótipo da Crishome (PNG, de preferência fundo transparente)
+logo_epatv.png      -> logótipo da EPATV
+
+Os logótipos são OPCIONAIS: se o ficheiro não existir, o ecrã mostra-se sem ele.
+Basta pôr o PNG nesta pasta com o nome certo e recompilar.

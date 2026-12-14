@@ -68,6 +68,11 @@
     </Compile>
     <Compile Include="PdfSimples.cs" />
     <Compile Include="EmailPostal.cs" />
+    <Compile Include="Configuracao.cs" />
+    <Compile Include="FormAssistente.Equipa.cs">
+      <DependentUpon>FormAssistente.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Idioma.cs" />
     <Compile Include="Tela.cs" />
     <Compile Include="FundoVideo.cs">
@@ -162,6 +167,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Figuras\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Ecrã "Conheça a equipa": foto (equipa.jpg) e logótipos (logo_crishome.png, logo_epatv.png) -->
+    <None Include="Equipa\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- Grafismos do lenço: trocar estas imagens muda o aspeto do lenço (ver Grafismos\LEIA-ME.txt) -->

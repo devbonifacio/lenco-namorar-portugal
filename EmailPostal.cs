@@ -94,7 +94,8 @@ namespace LencoDosNamorados
             using (MailMessage mensagem = new MailMessage())
             using (SmtpClient servidor = new SmtpClient(Config("EmailServidor"), porta))
             {
-                mensagem.From = new MailAddress(Config("EmailUtilizador"), Idioma.T("titulo_janela"));
+                mensagem.From = new MailAddress(Config("EmailUtilizador"),
+                    Configuracao.Texto("EmailNomeRemetente", Idioma.T("titulo_janela")));
                 mensagem.To.Add(destino);
                 mensagem.Subject = Idioma.T("email_assunto");   // no idioma do visitante
                 mensagem.Body = Idioma.T("email_corpo");
@@ -107,5 +108,6 @@ namespace LencoDosNamorados
                 await servidor.SendMailAsync(mensagem);
             }
         }
+
     }
 }

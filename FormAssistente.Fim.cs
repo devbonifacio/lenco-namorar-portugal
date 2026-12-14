@@ -110,6 +110,8 @@ namespace LencoDosNamorados
             this.Controls.Add(_painelFim);
             _painelFim.Resize += (s, e) => PosicionarEcraFim();
 
+            CriarEcraEquipa();   // "Conheça a equipa" (FormAssistente.Equipa.cs)
+
             // Contagem: o relógio "toca" a cada segundo
             _timerFim = new Timer();
             _timerFim.Interval = 1000;
@@ -189,9 +191,13 @@ namespace LencoDosNamorados
             _lblFimContagem.SetBounds(x, y, largura, altContagem);
             y += altContagem + espaco;
 
-            int largBotao = emPe ? 420 : 360;
-            LetraBotoes(emPe ? 20F : LETRA_BOTAO, _btnRecomecar);
-            _btnRecomecar.SetBounds(r.X + (r.Width - largBotao) / 2, y, largBotao, altBotao);
+            // [ Conheça a equipa ]  [ Começar de novo ]
+            int largBotao = emPe ? 400 : 340;
+            int entre = 24;
+            int xBotoes = r.X + (r.Width - 2 * largBotao - entre) / 2;
+            LetraBotoes(emPe ? 20F : LETRA_BOTAO, _btnRecomecar, _btnEquipa);
+            _btnEquipa.SetBounds(xBotoes, y, largBotao, altBotao);
+            _btnRecomecar.SetBounds(xBotoes + largBotao + entre, y, largBotao, altBotao);
 
             // créditos sempre colados em baixo, entre as figuras dos cantos
             int largCreditos = Math.Max(300, r.Width - 2 * (figuras + 60));
@@ -244,6 +250,7 @@ namespace LencoDosNamorados
                 FecharEcraFim();
             else
                 AtualizarContagemFim();
+            // (com o "Conheça a equipa" aberto, a mesma contagem espera 45 s em silêncio)
         }
 
         private void AtualizarContagemFim()
@@ -277,6 +284,7 @@ namespace LencoDosNamorados
             _lblFimCreditos.Text = creditos == creditosEn ? creditos : creditos + "\n" + creditosEn;
             _btnRecomecar.Text = Idioma.T("fim_recomecar");
             AtualizarContagemFim();
+            AplicarIdiomaEquipa();
         }
     }
 }

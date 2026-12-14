@@ -92,6 +92,10 @@ namespace LencoDosNamorados
             _passosPrints.Add(() => MostrarEcraFim());
             _passosPrints.Add(() => TirarPrint(pasta, "09_ecra_final.png"));
 
+            // 10. Conheça a equipa
+            _passosPrints.Add(() => MostrarEquipa());
+            _passosPrints.Add(() => TirarPrint(pasta, "10_equipa.png"));
+
             // Fim desta língua
             _passosPrints.Add(() => { _timerFim.Stop(); PararPulso(); _timerPrints.Stop(); Close(); });
 

@@ -1026,7 +1026,19 @@ namespace LencoDosNamorados
             if (ultimoPasso) return;
             if (!PassoConcluido(tabPassos.SelectedIndex)) return;
 
-            IrParaPasso(tabPassos.SelectedIndex + 1);
+            int seguinte = tabPassos.SelectedIndex + 1;
+            if (seguinte == PASSO_EMAIL && !EmailNoPrograma()) seguinte++;   // email desligado: salta
+            IrParaPasso(seguinte);
+        }
+
+        // O passo "Receba por email" aparece?
+        //  - desligado no Centro de Configuração (EmailAtivo = false) -> não
+        //  - sem conta de email configurada (ex.: projeto tirado do GitHub) -> não
+        //  - no modo prints aparece sempre (para a apresentação)
+        private bool EmailNoPrograma()
+        {
+            if (_modoPrints) return true;
+            return Configuracao.EmailAtivo && EmailPostal.Configurado();
         }
 
         private void btnAnterior_Click(object sender, EventArgs e)
@@ -1038,7 +1050,9 @@ namespace LencoDosNamorados
                 return;
             }
 
-            IrParaPasso(tabPassos.SelectedIndex - 1);
+            int anterior = tabPassos.SelectedIndex - 1;
+            if (anterior == PASSO_EMAIL && !EmailNoPrograma()) anterior--;   // email desligado: salta
+            IrParaPasso(anterior);
         }
 
         // Dispara sempre que alguém tenta trocar de aba (clique ou código)

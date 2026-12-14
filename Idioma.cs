@@ -52,12 +52,19 @@ namespace LencoDosNamorados
                     // QR Code (servidor CrisHome)
                     { "qr_a_preparar", "A preparar o seu QR Code…" },
                     { "qr_erro", "Não foi possível criar o QR Code. Verifique a ligação à internet." },
+                    { "qr_tentar", "Toque aqui para tentar de novo." },
                     { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
                     // Textos novos das clientes (versão PT; as outras línguas usam o inglês até chegarem as traduções)
                     { "qr_instrucao", "Leia o código QR com a câmara do seu telemóvel para descarregar a sua criação." },
                     { "email_consentimento", "Autorizo a Crishome a usar o meu endereço de e-mail exclusivamente para me enviar o ficheiro do Lenço dos Namorados que acabei de criar." },
                     { "email_falta_consentimento", "Para enviar, marque primeiro a autorização." },
                     { "fim_creditos", "Aplicação desenvolvida por estudantes da EPATV, em parceria com a Crishome." },
+                    { "btn_equipa", "Conheça a equipa" },
+                    { "equipa_titulo", "Conheça a equipa" },
+                    { "equipa_lead", "Conheça a equipa que fez esta aplicação acontecer com dedicação e profissionalismo." },
+                    { "equipa_texto1", "Aplicação desenvolvida por estudantes da EPATV, Vila Verde, Portugal, em parceria com a Crishome." },
+                    { "equipa_texto2", "Este projeto mostra o valor da colaboração entre empresas e escolas. Os estudantes aplicam o que aprendem num projeto real e, em conjunto, dão uma nova forma de partilhar uma tradição portuguesa." },
+                    { "equipa_voltar", "Voltar" },
                     // Passo Grafismo
                     { "aba_grafismo", "Desenho" },
                     { "lbl_grafismo", "Escolha o desenho do lenço" },
@@ -459,12 +466,19 @@ namespace LencoDosNamorados
                     // QR Code (servidor CrisHome)
                     { "qr_a_preparar", "Preparing your QR code…" },
                     { "qr_erro", "The QR code could not be created. Please check the internet connection." },
+                    { "qr_tentar", "Tap here to try again." },
                     { "btn_ok", "OK" },   // seta direita da Pré-visualização (curto: tem de caber na bolinha)
                     // Textos novos das clientes
                     { "qr_instrucao", "Scan the QR code with your phone’s camera to download your creation." },
                     { "email_consentimento", "I agree that Crishome may use my email address for the sole purpose of sending me the file of the Love Handkerchief I have just created." },
                     { "email_falta_consentimento", "To send, please tick the authorisation box first." },
                     { "fim_creditos", "App developed by EPATV students in partnership with Crishome." },
+                    { "btn_equipa", "Meet the team" },
+                    { "equipa_titulo", "Meet the team" },
+                    { "equipa_lead", "Meet the team that made this app happen with dedication and professionalism." },
+                    { "equipa_texto1", "App developed by EPATV students, Vila Verde, Portugal, in partnership with Crishome." },
+                    { "equipa_texto2", "This project shows the value of collaboration between businesses and schools. Students put their learning into practice and help find a new way to share a Portuguese tradition." },
+                    { "equipa_voltar", "Back" },
                     // Passo Grafismo
                     { "aba_grafismo", "Design" },
                     { "lbl_grafismo", "Choose the design for your Love handkerchief" },

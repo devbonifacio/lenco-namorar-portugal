@@ -35,11 +35,12 @@ namespace LencoDosNamorados
         // Abre o assistente uma vez por língua; cada um tira os seus prints e fecha sozinho
         static void TirarPrints()
         {
-            string pastaPrints = System.IO.Path.Combine(Application.StartupPath, "Prints");
-
-            // Prints na HORIZONTAL, em Full HD (1920 x 1080), seja qual for o zoom do Windows.
-            // (Para prints em pé, como no totem: trocar para new Size(1080, 1920).)
-            Tela.TamanhoPrints = new System.Drawing.Size(1920, 1080);
+            // EM PÉ (TirarPrints.bat, com --vertical): 1080 x 1920, como no totem da feira.
+            // DEITADO (TirarPrintsHorizontal.bat): 1920 x 1080.
+            // Cada um tem a sua pasta, para não se apagarem um ao outro.
+            bool emPe = Tela.SimularVertical;
+            string pastaPrints = System.IO.Path.Combine(Application.StartupPath, emPe ? "Prints" : "Prints_horizontal");
+            Tela.TamanhoPrints = emPe ? new System.Drawing.Size(1080, 1920) : new System.Drawing.Size(1920, 1080);
 
             // Apaga os prints antigos (para não misturar com os novos)
             if (System.IO.Directory.Exists(pastaPrints))

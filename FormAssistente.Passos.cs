@@ -44,9 +44,9 @@ namespace LencoDosNamorados
         {
             // TODAS as abas com a MESMA faixa (a da miniatura, que é a mais alta):
             // o título fica à mesma altura em todas as páginas e tem espaço para letra grande.
-            // + a linha do subtítulo em inglês (ver Subtitulo)
+            // (o subtítulo em inglês fica na faixa de BAIXO, como o "Choose your language")
             int fig = FigurasFundo.Tamanho(aba.ClientSize) + 2 * FigurasFundo.MARGEM;
-            return Math.Max(fig, TamanhoMiniatura() + 10) + ALT_SUB_PE;
+            return Math.Max(fig, TamanhoMiniatura() + 10);
         }
 
         private int AltFaixaBaixo(TabPage aba)
@@ -70,8 +70,23 @@ namespace LencoDosNamorados
         // Põe o título no sítio certo: em pé, na faixa de cima; deitado, onde o passo calculou
         private void PosicionarTitulo(Label titulo, TabPage aba, bool temMiniatura, Rectangle deitado)
         {
-            Rectangle r = EmPe() ? ZonaEntreFiguras(aba, temMiniatura, false) : deitado;
-            PosicionarTituloComSubtitulo(titulo, r);
+            if (EmPe())
+            {
+                // EM PÉ: o título vermelho fica com a faixa de cima toda;
+                // o subtítulo azul vai para a faixa de BAIXO, entre as figuras
+                // (como o "Choose your language" do ecrã do idioma)
+                titulo.Bounds = ZonaEntreFiguras(aba, temMiniatura, false);
+                Label sub = Subtitulo(titulo);
+                if (sub != null && (bool)sub.Tag)
+                {
+                    sub.Bounds = ZonaEntreFiguras(aba, false, true);
+                    sub.BringToFront();
+                }
+            }
+            else
+            {
+                PosicionarTituloComSubtitulo(titulo, deitado);
+            }
             PedirAjusteTitulos();
         }
 
@@ -101,6 +116,7 @@ namespace LencoDosNamorados
             if (t == _lblEmailTitulo) return "lbl_email";
             if (t == lblExportar) return "lbl_exportar";
             if (t == _lblFimTitulo) return "fim_obrigado";
+            if (t == _lblEquipaTitulo) return "equipa_titulo";
             return null;   // (o "Escolha o idioma" já tem o seu "Choose your language" em baixo)
         }
 
@@ -156,7 +172,8 @@ namespace LencoDosNamorados
                 string umaLinha = sub.Text.Replace("\r", "").Replace("\n", " ");
                 if (sub.Text != umaLinha) sub.Text = umaLinha;
                 Label t = par.Key;
-                bool comMiniatura = t == _lblGrafismo || t == lblTexto || t == lblAssinatura || t == _lblEmailTitulo;
+                bool comMiniatura = !EmPe()   // em pé estão todos na faixa de baixo: um grupo só
+                                    && (t == _lblGrafismo || t == lblTexto || t == lblAssinatura || t == _lblEmailTitulo);
                 (comMiniatura ? estreitos : largos).Add(sub);
             }
             float maximo = EmPe() ? 32F : 17F;
@@ -464,6 +481,8 @@ namespace LencoDosNamorados
             // O ecrã final tem um título comprido só para ele ("Obrigado/a por criar...")
             if (_painelFim != null && _painelFim.Visible)
                 AjustarGrupoTitulos(new Label[] { _lblFimTitulo }, null, 54F);
+            if (_painelEquipa != null && _painelEquipa.Visible)
+                AjustarGrupoTitulos(new Label[] { _lblEquipaTitulo }, null, 60F);
 
             // O PAR "Escolha o idioma" + "Choose your language": os dois SEMPRE numa linha
             // e do mesmo tamanho (o maior em que os dois cabem, sem passar o "grande")
@@ -503,68 +522,13 @@ namespace LencoDosNamorados
             if (numaLinha != null)
                 comum = Math.Min(comum, Math.Max(TamanhoNumaLinha(numaLinha, comum), TAM_TITULO_PE_PISO));
 
-            // Título MUITO comprido (ex.: "Que nome quer bordar no seu Lenço Namorar Portugal?"):
-            // em 3 linhas a letra fica maior do que em 2 -> usa 3 linhas
-            var tresLinhas = new System.Collections.Generic.HashSet<Label>();
-            foreach (Label t in validos)
-            {
-                if (melhor[t] >= TAM_TITULO_PE_PISO) continue;
-                float tres = MelhorTamanhoTres(t, comum);
-                if (tres > melhor[t]) { melhor[t] = tres; tresLinhas.Add(t); }
-            }
-
             foreach (Label t in validos)
             {
                 float tamanho = Math.Min(comum, melhor[t]);
-                if (tresLinhas.Contains(t)) t.Text = PartirEmTres(t.Text, tamanho);
-                else if (!CabeNumaLinha(t.Text, t, tamanho)) t.Text = PartirAoMeio(t.Text, tamanho);
+                if (!CabeNumaLinha(t.Text, t, tamanho)) t.Text = PartirAoMeio(t.Text, tamanho);   // no máximo 2 linhas
                 TrocarLetra(t, tamanho);
             }
             return comum;
-        }
-
-        // Maior letra (até "maximo") em que o título cabe em 3 linhas
-        private float MelhorTamanhoTres(Label titulo, float maximo)
-        {
-            string chave = "3|" + titulo.Text + "|" + titulo.Width + "|" + titulo.Height + "|" + maximo;
-            float guardado;
-            if (_cacheLetras.TryGetValue(chave, out guardado)) return guardado;
-
-            float resultado = 18F;
-            for (float tamanho = maximo; tamanho > 18F; tamanho -= 2F)
-            {
-                using (Font letra = Estilo.FonteTitulo(tamanho))
-                {
-                    Size m = TextRenderer.MeasureText(PartirEmTres(titulo.Text, tamanho), letra);
-                    if (m.Width <= titulo.Width - 20 && m.Height <= titulo.Height - 6) { resultado = tamanho; break; }
-                }
-            }
-            _cacheLetras[chave] = resultado;
-            return resultado;
-        }
-
-        // Parte o texto em 3 linhas, escolhendo os cortes em que a linha MAIS COMPRIDA é a mais curta possível
-        private string PartirEmTres(string texto, float tamanho)
-        {
-            string[] p = texto.Split(' ');
-            if (p.Length < 3) return PartirAoMeio(texto, tamanho);
-            string melhor = texto;
-            int menorMaximo = int.MaxValue;
-            using (Font letra = Estilo.FonteTitulo(tamanho))
-            {
-                for (int i = 1; i < p.Length - 1; i++)
-                    for (int j = i + 1; j < p.Length; j++)
-                    {
-                        string a = string.Join(" ", p, 0, i);
-                        string b = string.Join(" ", p, i, j - i);
-                        string c = string.Join(" ", p, j, p.Length - j);
-                        int maior = Math.Max(TextRenderer.MeasureText(a, letra).Width,
-                                    Math.Max(TextRenderer.MeasureText(b, letra).Width,
-                                             TextRenderer.MeasureText(c, letra).Width));
-                        if (maior < menorMaximo) { menorMaximo = maior; melhor = a + "\n" + b + "\n" + c; }
-                    }
-            }
-            return melhor;
         }
 
         // ------------------------------------------------------------
@@ -1133,6 +1097,11 @@ namespace LencoDosNamorados
                 _btnReta, _btnInclinada, _btnLimpar, _btnConcluir, _lblAviso
             });
 
+            // Reta/Inclinada saíram (pedido do professor): a assinatura fica sempre reta.
+            // Os botões continuam criados (o código ainda os usa), só não aparecem.
+            _btnReta.Visible = false;
+            _btnInclinada.Visible = false;
+
             tabAssinatura.Resize += (s, e) => PosicionarPassoAssinatura();
 
             // Começa com o teclado e a assinatura reta
@@ -1160,22 +1129,26 @@ namespace LencoDosNamorados
             int altTitulo = AltTitulo();
             int altBotao = EmPe() ? ALT_BOTAO_PE : 72;   // em pé: botões grandes
             const int altAviso = 32;
+            // EM PÉ: o subtítulo azul (inglês) sai da faixa de cima e fica numa linha própria,
+            // a toda a largura, por cima dos botões Teclado/Dedo (mais arrumado e com letra maior)
+            const int altSubBaixo = 0;   // (o subtítulo azul está na faixa de baixo, como nas outras abas)
             LetraBotoes(EmPe() ? LETRA_BOTAO_PE : LETRA_BOTAO, _btnLimpar, _btnConcluir);
             // (Teclado, Dedo, Reta e Inclinada: a letra é acertada no fim, ver LetraQueCabe)
             const int espaco = 12;
 
             // a zona de escrita fica com o espaço que sobra
-            int altEscrita = area.Height - altTitulo - 2 * altBotao - altAviso - 4 * espaco;
+            int altEscrita = area.Height - altTitulo - altSubBaixo - 2 * altBotao - altAviso - 4 * espaco;
             // Em pé sobra muita altura: sem limite, as teclas ficavam compridas como palitos.
             // Limite: a zona de escrita nunca é mais alta do que 3/4 da largura.
             altEscrita = Math.Max(160, Math.Min(altEscrita, largura * 3 / 4));
 
-            int altTotal = altTitulo + 2 * altBotao + altAviso + altEscrita + 4 * espaco;
+            int altTotal = altTitulo + altSubBaixo + 2 * altBotao + altAviso + altEscrita + 4 * espaco;
             int y = area.Y + Math.Max(0, (area.Height - altTotal) / 2);
 
             // título
             PosicionarTitulo(lblAssinatura, tabAssinatura, true, new Rectangle(x, y, largura, altTitulo));
             y += altTitulo + espaco;
+
 
             // modo: teclado / dedo (metade da largura cada)
             int meia = (largura - espaco) / 2;
@@ -1206,17 +1179,13 @@ namespace LencoDosNamorados
             _lblAviso.SetBounds(x, y, largura, altAviso);
             y += altAviso + espaco;
 
-            // orientação (à esquerda) e Limpar/Concluir (à direita)
-            int quarto = (largura - 3 * espaco) / 4;
-            _btnReta.SetBounds(x, y, quarto, altBotao);
-            _btnInclinada.SetBounds(x + (quarto + espaco), y, quarto, altBotao);
-            _btnLimpar.SetBounds(x + 2 * (quarto + espaco), y, quarto, altBotao);
-            _btnConcluir.SetBounds(x + 3 * (quarto + espaco), y, quarto, altBotao);
+            // Limpar e Concluir: metade da largura cada (Reta/Inclinada saíram)
+            int meiaLarg = (largura - espaco) / 2;
+            _btnLimpar.SetBounds(x, y, meiaLarg, altBotao);
+            _btnConcluir.SetBounds(x + meiaLarg + espaco, y, meiaLarg, altBotao);
 
-            // "Inclinada" (ou "Schräg", "Inclinée"...) tem de caber NUMA linha:
-            // se não couber, a letra destes botões diminui um pouco (todos por igual)
+            // "Escrever com o dedo" (ou "Mit dem Finger schreiben"...) tem de caber NUMA linha
             float letra = EmPe() ? LETRA_BOTAO_PE : LETRA_BOTAO;
-            LetraBotoes(LetraQueCabe(letra, _btnReta, _btnInclinada), _btnReta, _btnInclinada);
             LetraBotoes(LetraQueCabe(letra, _btnTeclado, _btnDedo), _btnTeclado, _btnDedo);
         }
 
@@ -1356,6 +1325,10 @@ namespace LencoDosNamorados
             _lblQrEstado.Visible = false;
             _pictureBoxQrcode.Controls.Add(_lblQrEstado);
 
+            // se o envio falhar, tocar no quadrado branco tenta outra vez
+            _pictureBoxQrcode.Click += TentarQrDeNovo;
+            _lblQrEstado.Click += TentarQrDeNovo;
+
             // Instrução para quem não sabe o que fazer com um QR Code (PT em cima, EN em baixo, a azul)
             _lblQrInstrucao = new Label();
             _lblQrInstrucao.AutoSize = false;
@@ -1448,14 +1421,40 @@ namespace LencoDosNamorados
             catch (Exception ex)
             {
                 // Sem internet, servidor em baixo, chave errada... a aplicação NÃO rebenta:
-                // mostra um aviso no sítio do QR (o detalhe fica na consola para nós)
-                Console.WriteLine("CrisHome: " + ex.Message);
-                if (!IsDisposed) MostrarEstadoQr(Idioma.T("qr_erro"));
+                // mostra um aviso no sítio do QR e o motivo EXATO fica no ficheiro erros.log
+                // (junto do programa), para a equipa perceber o que aconteceu.
+                RegistarErro("CrisHome", ex);
+                _qrFalhou = true;
+                if (!IsDisposed) MostrarEstadoQr(Idioma.T("qr_erro") + "\n\n" + Idioma.T("qr_tentar"));
             }
             finally
             {
                 _qrAEnviar = false;
             }
+        }
+
+        // Deu erro? Tocar no quadrado branco tenta outra vez (ex.: a internet voltou)
+        private bool _qrFalhou = false;
+        private void TentarQrDeNovo(object sender, EventArgs e)
+        {
+            if (!_qrFalhou || _qrAEnviar) return;
+            _qrFalhou = false;
+            GerarQrCode();
+        }
+
+        // Escreve o erro completo (com as causas "por dentro") no ficheiro erros.log
+        public static void RegistarErro(string onde, Exception ex)
+        {
+            try
+            {
+                string texto = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  [" + onde + "]";
+                for (Exception e = ex; e != null; e = e.InnerException)
+                    texto += "\r\n    " + e.GetType().Name + ": " + e.Message;
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "erros.log"),
+                    texto + "\r\n");
+            }
+            catch (Exception) { }   // se nem o log der, paciência: o programa continua
         }
 
         // Põe o QR Code com este texto (o link) no quadrado branco
@@ -1473,7 +1472,7 @@ namespace LencoDosNamorados
             }
             catch (Exception ex)
             {
-                Console.WriteLine("QR Code: " + ex.Message);
+                RegistarErro("QR Code", ex);
                 MostrarEstadoQr(Idioma.T("qr_erro"));
             }
         }
@@ -1652,13 +1651,10 @@ namespace LencoDosNamorados
             tabAssinatura.Text = Idioma.T("aba_assinatura");
             lblAssinatura.Text = Idioma.T("lbl_assinatura");
 
-            // Legendas dos 4 modelos: formato + posição da figura
+            // Os 4 modelos ficam SÓ com o lenço (sem "Quadrado / Figura em cima"):
+            // o desenho já mostra a forma e onde fica a figura
             for (int i = 0; i < _cartoesModelo.Length; i++)
-            {
-                string formato = Idioma.T(i >= 2 ? "formato_losango" : "formato_quadrado");
-                string figura = Idioma.T(i % 2 == 1 ? "figura_baixo" : "figura_cima");
-                _cartoesModelo[i].Legenda = formato + "\n" + figura;
-            }
+                _cartoesModelo[i].Legenda = "";
 
             _btnTeclado.Text = Idioma.T("assin_teclado");
             _btnDedo.Text = Idioma.T("assin_dedo");

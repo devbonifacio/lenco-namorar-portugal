@@ -93,8 +93,9 @@ namespace LencoDosNamorados
                     g.DrawPath(borda, fundo);
             }
 
-            // Parte de baixo = legenda; o resto = desenho
-            float altLegenda = Math.Max(44f, caixa.Height * 0.2f);   // espaço para 2 linhas
+            // Parte de baixo = legenda; o resto = desenho.
+            // Sem legenda (ex.: os modelos do lenço), o desenho fica com o cartão todo.
+            float altLegenda = _legenda.Length == 0 ? 0f : Math.Max(44f, caixa.Height * 0.2f);   // espaço para 2 linhas
             RectangleF areaDesenho = new RectangleF(caixa.X + 10, caixa.Y + 10,
                                                     caixa.Width - 20, caixa.Height - altLegenda - 14);
             RectangleF areaLegenda = new RectangleF(caixa.X + 6, caixa.Bottom - altLegenda - 4,
@@ -103,6 +104,7 @@ namespace LencoDosNamorados
             if (Desenho != null && areaDesenho.Width > 10 && areaDesenho.Height > 10)
                 Desenho(g, areaDesenho);
 
+            if (_legenda.Length == 0) return;
             using (Font letra = new Font("Segoe UI", Math.Max(11f, altLegenda * 0.3f), FontStyle.Bold, GraphicsUnit.Pixel))
             {
                 TextRenderer.DrawText(g, _legenda, letra, Rectangle.Round(areaLegenda), Estilo.Vermelho,

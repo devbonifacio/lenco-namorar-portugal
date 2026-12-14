@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
@@ -91,6 +92,46 @@ namespace LencoDosNamorados
             t.Start();
         }
 
+        // Aviso rápido no meio do ecrã (desaparece sozinho ao fim de 2,5 s)
+        private Label _aviso;
+        private Timer _timerAviso;
+        private void MostrarAviso(string texto)
+        {
+            if (_aviso == null)
+            {
+                // Aviso pequeno e discreto: uma "pílula" bordô em baixo, ao centro
+                _aviso = new Label();
+                _aviso.AutoSize = false;
+                _aviso.TextAlign = ContentAlignment.MiddleCenter;
+                _aviso.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+                _aviso.BackColor = Estilo.Vermelho;
+                _aviso.ForeColor = Color.White;
+                Controls.Add(_aviso);
+
+                _timerAviso = new Timer();
+                _timerAviso.Interval = 2000;
+                _timerAviso.Tick += (s, e) => { _timerAviso.Stop(); _aviso.Visible = false; };
+            }
+            _aviso.Text = texto;
+            int largura = TextRenderer.MeasureText(texto, _aviso.Font).Width + 48;
+            _aviso.Size = new Size(largura, 44);
+            _aviso.Location = new Point((ClientSize.Width - largura) / 2, ClientSize.Height - 44 - 70);
+            // cantos redondos (pílula)
+            using (var forma = new System.Drawing.Drawing2D.GraphicsPath())
+            {
+                int d = _aviso.Height;
+                forma.AddArc(0, 0, d, d, 90, 180);
+                forma.AddArc(largura - d, 0, d, d, 270, 180);
+                forma.CloseFigure();
+                if (_aviso.Region != null) _aviso.Region.Dispose();
+                _aviso.Region = new Region(forma);
+            }
+            _aviso.Visible = true;
+            _aviso.BringToFront();
+            _timerAviso.Stop();
+            _timerAviso.Start();
+        }
+
         // Posicionamento do botão (mantido por segurança)
         private void PosicionarBotao()
         {
@@ -107,6 +148,28 @@ namespace LencoDosNamorados
             if (e.KeyCode == Keys.Escape)
             {
                 this.Close();
+            }
+
+            // Ctrl + Shift + C -> LIGA / DESLIGA o envio por email (para a equipa, não para os visitantes)
+            // Fica guardado no Email.secreto.config, por isso vale mesmo depois de fechar o programa.
+            if (e.Control && e.Shift && e.KeyCode == Keys.C && !assistenteAberto)
+            {
+                bool ligar = !Configuracao.EmailAtivo;
+                try
+                {
+                    Configuracao.Guardar(new System.Collections.Generic.Dictionary<string, string>
+                    {
+                        { "EmailAtivo", ligar ? "true" : "false" }
+                    });
+                    string aviso = ligar ? "✉  Email ligado" : "✉  Email desligado";
+                    if (ligar && !EmailPostal.Configurado())
+                        aviso = "✉  Email ligado (sem conta configurada)";
+                    MostrarAviso(aviso);
+                }
+                catch (Exception ex)
+                {
+                    MostrarAviso("Não foi possível guardar: " + ex.Message);
+                }
             }
         }
 
