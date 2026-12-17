@@ -1,6 +1,8 @@
 Ecrã "Conheça a equipa"
 =======================
 equipa.jpg          -> a foto da equipa (pode ser trocada por outra com o mesmo nome)
+                       NÃO está no GitHub (privacidade dos colegas): pôr o ficheiro
+                       nesta pasta, no PC. Sem ele, o ecrã mostra só a moldura.
 logo_crishome.png   -> logótipo da Crishome (PNG, de preferência fundo transparente)
 logo_epatv.png      -> logótipo da EPATV
 

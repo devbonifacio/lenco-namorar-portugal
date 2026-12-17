@@ -364,3 +364,16 @@ FodyWeavers.xsd
 
 # Conta de email da feira (senha!) - nunca enviar para o GitHub
 Email.secreto.config
+
+# Pasta temporária (zips e prints de trabalho) - não vai para o GitHub
+_tmp/
+
+# Prints tirados com --prints
+Prints/
+Prints_horizontal/
+
+# Foto da equipa: fica só no PC (privacidade dos colegas)
+Equipa/equipa.jpg
+
+# Apresentações para as clientes (têm a foto da equipa)
+*.pptx
