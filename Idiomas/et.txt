@@ -1,0 +1,69 @@
+# Lenço Namorar Portugal - textos em ESTÓNIO (Eesti)  (código: et)
+#
+# Formato:   chave = texto        (uma por linha; \n dentro do texto = nova linha)
+# As linhas começadas por # são comentários e o programa ignora-as.
+# NÃO mudar as chaves (o que está antes do =), só o texto.
+# Se uma chave faltar neste ficheiro, o programa usa a do en.txt (inglês).
+# Guardar sempre em UTF-8.
+
+titulo_janela = Lenço dos Namorados
+aba_idioma = Keel
+aba_modelo = Muster
+aba_mensagem = Sõnum
+aba_previsualizacao = Eelvaade
+aba_exportar = Ekspordi
+lbl_idioma = Vali keel
+idioma_com_nomes = Nimedega
+idioma_so_bandeiras = Ainult lipud
+lbl_modelo = Vali taskurätiku muster
+lbl_previsualizacao = Nii näeb su taskurätik välja
+lbl_exportar = Salvesta oma taskurätik
+para = Kellele:
+de = Kellelt:
+mensagem = Sõnum:
+# Passos Modelo e Assinatura
+aba_assinatura = Allkiri
+lbl_assinatura = Allkirjasta oma taskurätik
+formato_quadrado = Ruut
+formato_losango = Romb
+figura_cima = Kujund üleval
+figura_baixo = Kujund all
+assin_teclado = Klaviatuur
+assin_dedo = Kirjuta sõrmega
+assin_reta = Sirge
+assin_inclinada = Kaldu
+btn_limpar = Tühjenda
+btn_concluir = Valmis
+assin_dica_dedo = Kirjuta siia sõrmega oma nimi
+tecla_espaco = Tühik
+tecla_apagar = Kustuta
+assin_vazia = Kirjuta või joonista kõigepealt oma nimi
+lbl_frase = Vali lause
+# QR Code (servidor CrisHome)
+qr_a_preparar = Teie QR-koodi valmistatakse ette…
+qr_erro = QR-koodi ei õnnestunud luua. Kontrollige internetiühendust.
+btn_ok = OK
+# Passo Grafismo
+aba_grafismo = Muster
+lbl_grafismo = Vali taskurätiku kujundus
+# Ecrã final (agradecimento)
+btn_terminar = Lõpeta
+fim_obrigado = Aitäh külastuse eest!
+fim_texto = Loodame, et teie Lenço dos Namorados meeldib teile.
+fim_contagem = Tagasi algusesse {0} sekundi pärast...
+fim_recomecar = Alusta uuesti
+btn_gerar_qr = Loo QR-kood
+# Passo Email (opcional)
+aba_email = E-post
+lbl_email = Sisestage oma e-post, et postkaart kätte saada
+email_exemplo = nimi@naide.ee
+email_enviar = Saada
+email_invalido = See e-posti aadress ei tundu õige. Palun kontrollige.
+email_a_enviar = Saatmine...
+email_enviado = Postkaart saadetud! Vaadake oma postkasti.
+email_erro = Praegu ei õnnestunud saata. Proovige uuesti või jätkake noolega.
+email_assunto = Teie Lenço dos Namorados
+email_corpo = Tere!\n\nManuses on postkaart, mille lõite Lenço dos Namoradosega.\n\nAitäh külastuse eest!
+
+# FRASES DO LENÇO: ainda sem tradução nesta língua -> aparecem em inglês (en.txt).
+# Para traduzir, copiar do en.txt as linhas frase_N / autor_N / pais_N e traduzir o texto.

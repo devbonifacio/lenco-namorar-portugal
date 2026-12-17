@@ -1,0 +1,69 @@
+# Lenço Namorar Portugal - textos em FRANCÊS (Français)  (código: fr)
+#
+# Formato:   chave = texto        (uma por linha; \n dentro do texto = nova linha)
+# As linhas começadas por # são comentários e o programa ignora-as.
+# NÃO mudar as chaves (o que está antes do =), só o texto.
+# Se uma chave faltar neste ficheiro, o programa usa a do en.txt (inglês).
+# Guardar sempre em UTF-8.
+
+titulo_janela = Lenço dos Namorados
+aba_idioma = Langue
+aba_modelo = Modèle
+aba_mensagem = Message
+aba_previsualizacao = Aperçu
+aba_exportar = Exporter
+lbl_idioma = Choisissez la langue
+idioma_com_nomes = Avec les noms
+idioma_so_bandeiras = Drapeaux seuls
+lbl_modelo = Choisissez le modèle du mouchoir
+lbl_previsualizacao = Voici votre mouchoir
+lbl_exportar = Enregistrez votre mouchoir
+para = Pour :
+de = De :
+mensagem = Message :
+# Passos Modelo e Assinatura
+aba_assinatura = Signature
+lbl_assinatura = Signez votre mouchoir
+formato_quadrado = Carré
+formato_losango = Losange
+figura_cima = Motif en haut
+figura_baixo = Motif en bas
+assin_teclado = Clavier
+assin_dedo = Écrire avec le doigt
+assin_reta = Droite
+assin_inclinada = Inclinée
+btn_limpar = Tout effacer
+btn_concluir = Terminer
+assin_dica_dedo = Écrivez ici votre nom avec le doigt
+tecla_espaco = Espace
+tecla_apagar = Effacer
+assin_vazia = Écrivez ou dessinez d'abord votre nom
+lbl_frase = Choisissez une phrase
+# QR Code (servidor CrisHome)
+qr_a_preparar = Préparation de votre QR code…
+qr_erro = Impossible de créer le QR code. Vérifiez la connexion Internet.
+btn_ok = OK
+# Passo Grafismo
+aba_grafismo = Motif
+lbl_grafismo = Choisissez le motif du mouchoir
+# Ecrã final (agradecimento)
+btn_terminar = Terminer
+fim_obrigado = Merci de votre visite !
+fim_texto = Nous espérons que votre Lenço dos Namorados vous plaît.
+fim_contagem = Retour au début dans {0}...
+fim_recomecar = Recommencer
+btn_gerar_qr = Créer le code QR
+# Passo Email (opcional)
+aba_email = E-mail
+lbl_email = Saisissez votre e-mail pour recevoir la carte
+email_exemplo = nom@exemple.fr
+email_enviar = Envoyer
+email_invalido = Cette adresse e-mail ne semble pas correcte. Veuillez vérifier.
+email_a_enviar = Envoi en cours...
+email_enviado = Carte envoyée ! Consultez votre boîte de réception.
+email_erro = Envoi impossible pour le moment. Réessayez ou continuez avec la flèche.
+email_assunto = Votre Lenço dos Namorados
+email_corpo = Bonjour !\n\nVous trouverez en pièce jointe la carte que vous avez créée avec le Lenço dos Namorados.\n\nMerci de votre visite !
+
+# FRASES DO LENÇO: ainda sem tradução nesta língua -> aparecem em inglês (en.txt).
+# Para traduzir, copiar do en.txt as linhas frase_N / autor_N / pais_N e traduzir o texto.

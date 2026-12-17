@@ -54,26 +54,27 @@ namespace LencoDosNamorados
             Image imagemFigura = Grafismos.Opcao(postal.GrafismoIndice);
             if (imagemFigura != null)
             {
-                Grafismos.DesenharAjustada(g, imagemFigura, zonaFigura);
+                DesenharFiguraNoLenco(g, imagemFigura, q, losango, zonaFigura);
             }
             else if (Grafismos.QuantasOpcoes() > 0)
             {
                 // Ainda não escolheu: só o "risco" clarinho da figura
                 // (assim vê-se nos modelos se a figura fica em cima ou em baixo)
-                DesenharEspacoFigura(g, zonaFigura, postal.RiscoIndice);
+                DesenharEspacoFigura(g, q, losango, zonaFigura, postal.RiscoIndice);
             }
             else
             {
                 // Plano B: não há opções na pasta -> figura de origem (figura.png ou código)
                 Image figura = Grafismos.Figura();
                 if (figura != null)
-                    Grafismos.DesenharAjustada(g, figura, zonaFigura);
+                    DesenharFiguraNoLenco(g, figura, q, losango, zonaFigura);
                 else
                     DesenharFigura(g, zonaFigura);
             }
 
             if (!string.IsNullOrWhiteSpace(postal.Frase))
             {
+                // No lenço vai SÓ a frase (o autor aparece apenas no botão de escolha)
                 DesenharTextoAjustado(g, postal.Frase.Trim(), zonaFrase,
                                       FamiliaFrase(), FontStyle.Bold,
                                       Estilo.Vermelho, true);
@@ -90,7 +91,7 @@ namespace LencoDosNamorados
         //  e só depois é bordado. Fazemos o mesmo: a figura de origem aparece
         //  numa só cor, clarinha, como um risco à espera de ser bordado.
         // ============================================================
-        private static void DesenharEspacoFigura(Graphics g, RectangleF zona, int indice)
+        private static void DesenharEspacoFigura(Graphics g, RectangleF q, bool losango, RectangleF zona, int indice)
         {
             // Uma das opções da pasta Opcoes (o "%" dá a volta se o número for maior)
             int n = Grafismos.QuantasOpcoes();
@@ -98,10 +99,8 @@ namespace LencoDosNamorados
             if (figura == null) return;
 
             // Mesmo tamanho e posição que a figura verdadeira teria
-            float escala = Math.Min(zona.Width / figura.Width, zona.Height / figura.Height);
-            float w = figura.Width * escala, h = figura.Height * escala;
-            Rectangle destino = new Rectangle((int)(zona.X + (zona.Width - w) / 2f),
-                                              (int)(zona.Y + (zona.Height - h) / 2f), (int)w, (int)h);
+            RectangleF r = RetanguloDaFigura(q, losango, zona, figura);
+            Rectangle destino = new Rectangle((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height);
 
             // "Filtro" de cores: todas as cores passam a vermelho do lenço, quase transparente.
             // Cada linha da matriz diz como calcular R, G, B e transparência a partir da cor original.
@@ -262,30 +261,78 @@ namespace LencoDosNamorados
         {
             if (!losango && figura == PosicaoFigura.Cima)
             {
-                zonaFigura     = Zona(q, losango, 0.10f, 0.42f);
-                zonaFrase      = Zona(q, losango, 0.44f, 0.68f);
-                zonaAssinatura = Zona(q, losango, 0.70f, 0.88f);
+                zonaFigura     = Zona(q, losango, 0.09f, 0.38f);
+                zonaFrase      = Zona(q, losango, 0.40f, 0.69f);
+                zonaAssinatura = Zona(q, losango, 0.71f, 0.88f);
             }
             else if (!losango)
             {
-                zonaFrase      = Zona(q, losango, 0.12f, 0.36f);
-                zonaAssinatura = Zona(q, losango, 0.38f, 0.56f);
-                zonaFigura     = Zona(q, losango, 0.58f, 0.90f);
+                zonaFrase      = Zona(q, losango, 0.11f, 0.40f);
+                zonaAssinatura = Zona(q, losango, 0.42f, 0.58f);
+                zonaFigura     = Zona(q, losango, 0.60f, 0.90f);
             }
             else if (figura == PosicaoFigura.Cima)
             {
                 // No losango o espaço é mais estreito nas pontas, por isso
                 // as zonas ficam mais perto do meio.
-                zonaFigura     = Zona(q, losango, 0.17f, 0.43f);
-                zonaFrase      = Zona(q, losango, 0.45f, 0.62f);
-                zonaAssinatura = Zona(q, losango, 0.63f, 0.77f);
+                zonaFigura     = Zona(q, losango, 0.17f, 0.40f);
+                zonaFrase      = Zona(q, losango, 0.41f, 0.63f);
+                zonaAssinatura = Zona(q, losango, 0.64f, 0.77f);
             }
             else
             {
-                zonaFrase      = Zona(q, losango, 0.25f, 0.42f);
-                zonaAssinatura = Zona(q, losango, 0.43f, 0.56f);
-                zonaFigura     = Zona(q, losango, 0.57f, 0.83f);
+                zonaFrase      = Zona(q, losango, 0.27f, 0.48f);
+                zonaAssinatura = Zona(q, losango, 0.49f, 0.60f);
+                zonaFigura     = Zona(q, losango, 0.61f, 0.83f);
             }
+        }
+
+        // ============================================================
+        //  ONDE FICA A FIGURA (para não sair do lenço)
+        //  No QUADRADO: a maior possível dentro da zona, centrada.
+        //  No LOSANGO o pano vai estreitando para as pontas, por isso uma figura LARGA
+        //  (ex.: a pomba) podia passar da linha tracejada. Aqui a figura fica do maior
+        //  tamanho em que os 4 cantos cabem DENTRO do tracejado, e encostada ao lado
+        //  da zona mais perto do meio do lenço (onde há mais largura).
+        // ============================================================
+        private const float LOSANGO_TRACEJADO = 0.396f;   // distância do tracejado ao centro (fração do lado)
+        private const float LOSANGO_FOLGA = 0.025f;       // um pouco de espaço entre a figura e o tracejado
+
+        private static RectangleF RetanguloDaFigura(RectangleF q, bool losango, RectangleF zona, Image img)
+        {
+            float a = (float)img.Width / img.Height;       // proporção (largura / altura)
+            float h = Math.Min(zona.Height, zona.Width / a);
+
+            if (losango)
+            {
+                float lado = q.Width;
+                h = zona.Height;   // no losango a largura é controlada pela conta de baixo (o tracejado)
+                float r = (LOSANGO_TRACEJADO - LOSANGO_FOLGA) * lado;   // "raio" do losango interior
+                float meio = q.Y + lado / 2f;
+                bool emCima = zona.Y + zona.Height / 2f < meio;
+                // a borda da figura mais LONGE do meio é a que limita:
+                //   meia-largura + distância vertical dessa borda ao meio <= r
+                float bordaPerto = emCima ? zona.Bottom : zona.Y;          // a borda da zona mais perto do meio
+                float folgaPerto = Math.Abs(meio - bordaPerto);
+                // a figura encosta à borda perto do meio: a borda longe fica a (folgaPerto + h)
+                //   a*h/2 + folgaPerto + h <= r   ->   h <= (r - folgaPerto) / (a/2 + 1)
+                float hMax = (r - folgaPerto) / (a / 2f + 1f);
+                h = Math.Max(4f, Math.Min(h, hMax));
+                float w = a * h;
+                float x = q.X + (lado - w) / 2f;
+                float y = emCima ? bordaPerto - h : bordaPerto;
+                return new RectangleF(x, y, w, h);
+            }
+
+            float largura = a * h;
+            return new RectangleF(zona.X + (zona.Width - largura) / 2f, zona.Y + (zona.Height - h) / 2f, largura, h);
+        }
+
+        private static void DesenharFiguraNoLenco(Graphics g, Image img, RectangleF q, bool losango, RectangleF zona)
+        {
+            RectangleF r = RetanguloDaFigura(q, losango, zona, img);
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.DrawImage(img, r);
         }
 
         // Cria uma zona entre "topo" e "fundo" (frações), com a largura que cabe no lenço
@@ -300,11 +347,12 @@ namespace LencoDosNamorados
             }
             else
             {
-                // No losango, a meia-largura numa altura y é: 0.5 - |y - 0.5|
-                // Usamos a parte mais estreita da zona para nada sair do lenço.
-                float meiaCima = 0.5f - Math.Abs(topo - 0.5f);
-                float meiaBaixo = 0.5f - Math.Abs(fundo - 0.5f);
-                largura = lado * 2f * Math.Min(meiaCima, meiaBaixo) * 0.82f;
+                // No losango, a meia-largura DENTRO DO TRACEJADO numa altura y é: R - |y - 0.5|
+                // Usamos a parte mais estreita da zona para nada passar o tracejado.
+                const float R = LOSANGO_TRACEJADO - 0.015f;
+                float meiaCima = R - Math.Abs(topo - 0.5f);
+                float meiaBaixo = R - Math.Abs(fundo - 0.5f);
+                largura = lado * 2f * Math.Max(0.05f, Math.Min(meiaCima, meiaBaixo));
             }
 
             float x = q.X + (lado - largura) / 2f;

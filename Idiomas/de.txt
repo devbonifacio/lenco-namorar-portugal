@@ -1,0 +1,69 @@
+# Lenço Namorar Portugal - textos em ALEMÃO (Deutsch)  (código: de)
+#
+# Formato:   chave = texto        (uma por linha; \n dentro do texto = nova linha)
+# As linhas começadas por # são comentários e o programa ignora-as.
+# NÃO mudar as chaves (o que está antes do =), só o texto.
+# Se uma chave faltar neste ficheiro, o programa usa a do en.txt (inglês).
+# Guardar sempre em UTF-8.
+
+titulo_janela = Lenço dos Namorados
+aba_idioma = Sprache
+aba_modelo = Vorlage
+aba_mensagem = Nachricht
+aba_previsualizacao = Vorschau
+aba_exportar = Exportieren
+lbl_idioma = Wähle die Sprache
+idioma_com_nomes = Mit Namen
+idioma_so_bandeiras = Nur Flaggen
+lbl_modelo = Wähle die Vorlage des Tuchs
+lbl_previsualizacao = So sieht dein Tuch aus
+lbl_exportar = Speichere dein Tuch
+para = An:
+de = Von:
+mensagem = Nachricht:
+# Passos Modelo e Assinatura
+aba_assinatura = Unterschrift
+lbl_assinatura = Unterschreibe dein Tuch
+formato_quadrado = Quadrat
+formato_losango = Raute
+figura_cima = Motiv oben
+figura_baixo = Motiv unten
+assin_teclado = Tastatur
+assin_dedo = Mit dem Finger schreiben
+assin_reta = Gerade
+assin_inclinada = Schräg
+btn_limpar = Alles löschen
+btn_concluir = Fertig
+assin_dica_dedo = Schreibe hier deinen Namen mit dem Finger
+tecla_espaco = Leertaste
+tecla_apagar = Löschen
+assin_vazia = Schreibe oder zeichne zuerst deinen Namen
+lbl_frase = Wähle einen Spruch
+# QR Code (servidor CrisHome)
+qr_a_preparar = Ihr QR-Code wird vorbereitet…
+qr_erro = Der QR-Code konnte nicht erstellt werden. Bitte prüfen Sie die Internetverbindung.
+btn_ok = OK
+# Passo Grafismo
+aba_grafismo = Motiv
+lbl_grafismo = Wähle das Motiv des Tuchs
+# Ecrã final (agradecimento)
+btn_terminar = Beenden
+fim_obrigado = Danke für Ihren Besuch!
+fim_texto = Wir hoffen, Ihnen gefällt Ihr Lenço dos Namorados.
+fim_contagem = Zurück zum Anfang in {0}...
+fim_recomecar = Neu beginnen
+btn_gerar_qr = QR-Code erstellen
+# Passo Email (opcional)
+aba_email = E-Mail
+lbl_email = Geben Sie Ihre E-Mail-Adresse ein, um die Karte zu erhalten
+email_exemplo = name@beispiel.de
+email_enviar = Senden
+email_invalido = Diese E-Mail-Adresse scheint nicht richtig zu sein. Bitte prüfen.
+email_a_enviar = Wird gesendet...
+email_enviado = Karte gesendet! Schauen Sie in Ihr Postfach.
+email_erro = Senden gerade nicht möglich. Bitte erneut versuchen oder mit dem Pfeil weitergehen.
+email_assunto = Ihr Lenço dos Namorados
+email_corpo = Hallo!\n\nIm Anhang finden Sie die Karte, die Sie mit dem Lenço dos Namorados gestaltet haben.\n\nVielen Dank für Ihren Besuch!
+
+# FRASES DO LENÇO: ainda sem tradução nesta língua -> aparecem em inglês (en.txt).
+# Para traduzir, copiar do en.txt as linhas frase_N / autor_N / pais_N e traduzir o texto.

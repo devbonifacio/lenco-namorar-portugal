@@ -240,8 +240,8 @@ namespace LencoDosNamorados
 
             tabEmail.Text = Idioma.T("aba_email");
             _lblEmailTitulo.Text = Idioma.T("lbl_email");
-            _btnEnviarEmail.Text = Idioma.T("email_enviar");
-            _tecladoEmail.AtualizarTextos(Idioma.T("tecla_espaco"), Idioma.T("tecla_apagar"));
+            _btnEnviarEmail.Text = Idioma.Comando("email_enviar");
+            _tecladoEmail.AtualizarTextos(Idioma.Comando("tecla_espaco"), Idioma.T("tecla_apagar"));
             _lblEmailEstado.Text = "";
             _consentimento.Texto = Idioma.T("email_consentimento");
             _consentimento.TextoIngles = Idioma.MostrarIngles("email_consentimento") ? Idioma.TIngles("email_consentimento") : "";
@@ -350,7 +350,7 @@ namespace LencoDosNamorados
             int xTexto = caixa.Right + margem;
             Rectangle zona = new Rectangle(xTexto, 6, Width - xTexto - margem, Height - 12);
             bool temIngles = _textoIngles.Length > 0;
-            float letraPt = EmPe ? 17F : 11F, letraEn = EmPe ? 15F : 10F;
+            float letraPt = EmPe ? 17F : 11F, letraEn = EmPe ? 16F : 10F;
             var flags = TextFormatFlags.WordBreak | TextFormatFlags.Left | TextFormatFlags.VerticalCenter;
             using (Font fPt = new Font("Segoe UI", letraPt, FontStyle.Bold))
             using (Font fEn = new Font("Segoe UI", letraEn, FontStyle.Italic))

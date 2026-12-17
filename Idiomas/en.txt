@@ -1,0 +1,127 @@
+# Lenço Namorar Portugal - textos em INGLÊS (English)  (código: en)
+#
+# Formato:   chave = texto        (uma por linha; \n dentro do texto = nova linha)
+# As linhas começadas por # são comentários e o programa ignora-as.
+# NÃO mudar as chaves (o que está antes do =), só o texto.
+# Se uma chave faltar neste ficheiro, o programa usa a do en.txt (inglês).
+# Guardar sempre em UTF-8.
+# Nota: entre "Creative" e "Zone" há um espaço que NÃO parte a linha (U+00A0), para ficarem sempre juntos.
+
+titulo_janela = Lenço Namorar Portugal
+aba_idioma = Language
+aba_modelo = Design
+aba_mensagem = Message
+aba_previsualizacao = Preview
+aba_exportar = Export
+lbl_idioma = Choose your language
+idioma_com_nomes = With names
+idioma_so_bandeiras = Flags only
+lbl_modelo = Choose the shape of your Love handkerchief
+lbl_previsualizacao = Your Love handkerchief is ready!
+lbl_exportar = Save your Love handkerchief
+para = To:
+de = From:
+mensagem = Message:
+# Passos Modelo e Assinatura
+aba_assinatura = Signature
+lbl_assinatura = What name would you like to embroider on your Love handkerchief?
+formato_quadrado = Square
+formato_losango = Diamond
+figura_cima = Figure on top
+figura_baixo = Figure at the bottom
+assin_teclado = Keyboard
+assin_dedo = Write with your finger
+assin_reta = Straight
+assin_inclinada = Slanted
+btn_limpar = Clear
+btn_concluir = Done
+assin_dica_dedo = Write your name here with your finger
+tecla_espaco = Space
+tecla_apagar = Delete
+assin_vazia = Write or draw your name first
+lbl_frase = Choose your Love message
+# QR Code (servidor CrisHome)
+qr_a_preparar = Preparing your QR code…
+qr_erro = The QR code could not be created. Please check the internet connection.
+qr_tentar = Tap here to try again.
+btn_ok = OK
+# Textos novos das clientes
+qr_instrucao = Scan the QR code with your phone’s camera to download your creation.
+email_consentimento = I agree that Crishome may use my email address for the sole purpose of sending me the file of the Love Handkerchief I have just created.
+email_falta_consentimento = To send, please tick the authorisation box first.
+fim_creditos = App developed by EPATV students in partnership with Crishome / Creative Zone.
+btn_equipa = Meet the team
+equipa_titulo = Meet the team
+equipa_lead = Meet the team that made this app happen with dedication and professionalism.
+equipa_texto1 = App developed by EPATV students, Vila Verde, Portugal, in partnership with Crishome / Creative Zone.
+equipa_texto2 = This project shows the value of collaboration between businesses and schools. Students put their learning into practice and help find a new way to share a Portuguese tradition.
+equipa_voltar = Back
+# Passo Grafismo
+aba_grafismo = Design
+lbl_grafismo = Choose the design for your Love handkerchief
+# Ecrã final (agradecimento)
+btn_terminar = Finish
+fim_obrigado = Thank you for creating your love message with us!
+fim_texto = We hope you have enjoyed creating your Love Handkerchief and that you will take a little of the Minho traditions home with you.
+fim_contagem = Returning to the start in {0}...
+fim_recomecar = Start again
+btn_gerar_qr = Generate QR code
+# Passo Email (opcional)
+aba_email = Email
+lbl_email = Get your Love handkerchief by email
+email_exemplo = name@example.com
+email_enviar = Send
+email_invalido = This email doesn't look right. Please check it.
+email_a_enviar = Sending...
+email_enviado = Postcard sent! Check your inbox.
+email_erro = It couldn't be sent right now. Try again or continue with the arrow.
+email_assunto = Your Love Handkerchief
+email_corpo = Hello!\n\nAttached is the Love Handkerchief you created.\n\nThank you for creating your love message with us!
+
+# ------------------------------------------------------------
+#  FRASES DO LENÇO (lista das clientes: frase, autor e país)
+#  frase_N = a frase   ·   autor_N = quem a escreveu   ·   pais_N = país do autor
+#  Aparecem todas as frases que estiverem aqui (sem # à frente), pela ordem do número.
+#  Para trocar uma frase: pôr # à frente das 3 linhas de uma e tirar o # das 3 de outra.
+#  Cabem bem 8 no ecrã. (A 5 - Espanha e a 10 - Índia saíram a pedido do professor.)
+# ------------------------------------------------------------
+
+frase_1 = Love is a fire that burns unseen.
+autor_1 = Luís de Camões
+pais_1 = Portugal
+
+frase_2 = Love is everywhere; it is our very life.
+autor_2 = George Sand
+pais_2 = France
+
+frase_3 = The love that moves the sun and the other stars.
+autor_3 = Dante Alighieri
+pais_3 = Italy
+
+frase_4 = Love is the power to love and the longing to be loved in return.
+autor_4 = Willem Kloos
+pais_4 = Netherlands
+
+# frase_5 = This is love: whoever has felt it knows.
+# autor_5 = Lope de Vega
+# pais_5 = Spain
+
+frase_6 = That Love is all there is / Is all we know of Love.
+autor_6 = Emily Dickinson
+pais_6 = United States
+
+frase_7 = The greatest happiness is love.
+autor_7 = A. H. Tammsaare
+pais_7 = Estonia
+
+frase_8 = Love looks not with the eyes but with the mind.
+autor_8 = William Shakespeare
+pais_8 = United Kingdom
+
+frase_9 = Love does not rule; it shapes and that is more.
+autor_9 = Johann Wolfgang von Goethe
+pais_9 = Germany
+
+# frase_10 = Love is life in its fulness like the cup with its wine.
+# autor_10 = Rabindranath Tagore
+# pais_10 = India

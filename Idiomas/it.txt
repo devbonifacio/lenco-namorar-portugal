@@ -1,0 +1,69 @@
+# Lenço Namorar Portugal - textos em ITALIANO  (código: it)
+#
+# Formato:   chave = texto        (uma por linha; \n dentro do texto = nova linha)
+# As linhas começadas por # são comentários e o programa ignora-as.
+# NÃO mudar as chaves (o que está antes do =), só o texto.
+# Se uma chave faltar neste ficheiro, o programa usa a do en.txt (inglês).
+# Guardar sempre em UTF-8.
+
+titulo_janela = Lenço dos Namorados
+aba_idioma = Lingua
+aba_modelo = Modello
+aba_mensagem = Messaggio
+aba_previsualizacao = Anteprima
+aba_exportar = Esporta
+lbl_idioma = Scegli la lingua
+idioma_com_nomes = Con i nomi
+idioma_so_bandeiras = Solo bandiere
+lbl_modelo = Scegli il modello del fazzoletto
+lbl_previsualizacao = Ecco il tuo fazzoletto
+lbl_exportar = Salva il tuo fazzoletto
+para = Per:
+de = Da:
+mensagem = Messaggio:
+# Passos Modelo e Assinatura
+aba_assinatura = Firma
+lbl_assinatura = Firma il tuo fazzoletto
+formato_quadrado = Quadrato
+formato_losango = Rombo
+figura_cima = Figura in alto
+figura_baixo = Figura in basso
+assin_teclado = Tastiera
+assin_dedo = Scrivi con il dito
+assin_reta = Dritta
+assin_inclinada = Inclinata
+btn_limpar = Cancella tutto
+btn_concluir = Fatto
+assin_dica_dedo = Scrivi qui il tuo nome con il dito
+tecla_espaco = Spazio
+tecla_apagar = Cancella
+assin_vazia = Scrivi o disegna prima il tuo nome
+lbl_frase = Scegli una frase
+# QR Code (servidor CrisHome)
+qr_a_preparar = Stiamo preparando il tuo QR code…
+qr_erro = Impossibile creare il QR code. Controlla la connessione a Internet.
+btn_ok = OK
+# Passo Grafismo
+aba_grafismo = Disegno
+lbl_grafismo = Scegli il disegno del fazzoletto
+# Ecrã final (agradecimento)
+btn_terminar = Termina
+fim_obrigado = Grazie per la visita!
+fim_texto = Speriamo che il tuo Lenço dos Namorados ti piaccia.
+fim_contagem = Ritorno all'inizio tra {0}...
+fim_recomecar = Ricomincia
+btn_gerar_qr = Crea codice QR
+# Passo Email (opcional)
+aba_email = Email
+lbl_email = Scrivi la tua email per ricevere la cartolina
+email_exemplo = nome@esempio.it
+email_enviar = Invia
+email_invalido = Questa email non sembra corretta. Controlla, per favore.
+email_a_enviar = Invio in corso...
+email_enviado = Cartolina inviata! Controlla la tua casella di posta.
+email_erro = Impossibile inviare ora. Riprova o continua con la freccia.
+email_assunto = Il tuo Lenço dos Namorados
+email_corpo = Ciao!\n\nIn allegato trovi la cartolina che hai creato con il Lenço dos Namorados.\n\nGrazie della visita!
+
+# FRASES DO LENÇO: ainda sem tradução nesta língua -> aparecem em inglês (en.txt).
+# Para traduzir, copiar do en.txt as linhas frase_N / autor_N / pais_N e traduzir o texto.

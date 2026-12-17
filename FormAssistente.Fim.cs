@@ -154,7 +154,7 @@ namespace LencoDosNamorados
 
             // letras: em pé maiores (lê-se de pé, a um metro)
             TrocarLetraSegoe(_lblFimTexto, emPe ? 21F : 17F, FontStyle.Regular);
-            TrocarLetraSegoe(_lblFimTextoEn, emPe ? 17F : 14F, FontStyle.Italic);
+            TrocarLetraSegoe(_lblFimTextoEn, emPe ? 21F : 16F, FontStyle.Italic);   // inglês do mesmo tamanho (pedido do professor)
             TrocarLetraSegoe(_lblFimCreditos, emPe ? 13F : 11F, FontStyle.Regular);
 
             int altSub = Idioma.MostrarIngles("fim_obrigado") ? (emPe ? ALT_SUB_PE : 44) : 0;
@@ -273,7 +273,7 @@ namespace LencoDosNamorados
         {
             if (_painelFim == null) return;
 
-            _btnTerminar.Text = Idioma.T("btn_terminar");
+            _btnTerminar.Text = Idioma.Comando("btn_terminar");
             _lblFimTitulo.Text = Idioma.T("fim_obrigado");
             AjustarLetraTitulo(_lblFimTitulo, 54F);
             _lblFimTexto.Text = Idioma.T("fim_texto");
@@ -282,7 +282,7 @@ namespace LencoDosNamorados
             string creditos = Idioma.T("fim_creditos");
             string creditosEn = Idioma.TIngles("fim_creditos");
             _lblFimCreditos.Text = creditos == creditosEn ? creditos : creditos + "\n" + creditosEn;
-            _btnRecomecar.Text = Idioma.T("fim_recomecar");
+            _btnRecomecar.Text = Idioma.Comando("fim_recomecar", true);
             AtualizarContagemFim();
             AplicarIdiomaEquipa();
         }

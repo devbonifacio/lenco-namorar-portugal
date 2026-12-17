@@ -152,11 +152,11 @@ namespace LencoDosNamorados
 
             // em pé há muito espaço: letra maior (lê-se de pé, a um metro)
             TrocarLetraSegoe(_lblEquipaLead, emPe ? 22F : 15F, FontStyle.Bold);
-            TrocarLetraSegoe(_lblEquipaLeadEn, emPe ? 18F : 13F, FontStyle.Italic);
+            TrocarLetraSegoe(_lblEquipaLeadEn, emPe ? 21F : 14F, FontStyle.Italic);   // inglês quase do tamanho do PT
             TrocarLetraSegoe(_lblEquipaTexto1, emPe ? 20F : 13F, FontStyle.Regular);
-            TrocarLetraSegoe(_lblEquipaTexto1En, emPe ? 17F : 12F, FontStyle.Italic);
+            TrocarLetraSegoe(_lblEquipaTexto1En, emPe ? 19F : 13F, FontStyle.Italic);
             TrocarLetraSegoe(_lblEquipaTexto2, emPe ? 18F : 12F, FontStyle.Regular);
-            TrocarLetraSegoe(_lblEquipaTexto2En, emPe ? 16F : 11F, FontStyle.Italic);
+            TrocarLetraSegoe(_lblEquipaTexto2En, emPe ? 18F : 12F, FontStyle.Italic);
             TrocarLetraSegoe(_lblEquipaNomes, emPe ? 19F : 14F, FontStyle.Bold);
 
             bool comIngles = Idioma.MostrarIngles("equipa_lead");
@@ -256,8 +256,8 @@ namespace LencoDosNamorados
         private void AplicarIdiomaEquipa()
         {
             if (_painelEquipa == null) return;
-            _btnEquipa.Text = Idioma.T("btn_equipa");
-            _btnEquipaVoltar.Text = Idioma.T("equipa_voltar");
+            _btnEquipa.Text = Idioma.Comando("btn_equipa", true);
+            _btnEquipaVoltar.Text = Idioma.Comando("equipa_voltar");
             _lblEquipaTitulo.Text = Idioma.T("equipa_titulo");
             _lblEquipaLead.Text = Idioma.T("equipa_lead");
             _lblEquipaLeadEn.Text = Idioma.TIngles("equipa_lead");

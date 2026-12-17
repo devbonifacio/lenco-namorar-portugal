@@ -20,7 +20,9 @@ da figura: em cima ou em baixo, conforme o modelo de lenço escolhido.
   - Para ACRESCENTAR um grafismo: pôr mais um PNG na pasta Opcoes.
   - Para TIRAR um grafismo: apagar o PNG.
   - A ordem no ecrã é a ordem dos nomes (01_..., 02_..., 03_...).
-  - Até 4 grafismos ficam em 2 filas de 2; com mais, os cartões ficam mais pequenos.
+  - A grelha arruma-se sozinha (8 grafismos: 2 x 4 em pé, 4 x 2 deitado).
+  - Há 8 grafismos, alternados: os números ímpares (01, 03, 05, 07) são motivos
+    recortados dos desenhos da coleção da Crishome; os pares (02, 04, 06, 08) são os nossos.
 
 Regras para as imagens novas
 ----------------------------

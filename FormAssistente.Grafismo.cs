@@ -81,7 +81,7 @@ namespace LencoDosNamorados
         }
 
         // ============================================================
-        //  POSICIONAR: título + grelha de cartões (2 filas), tudo centrado
+        //  POSICIONAR: título + grelha de cartões (a grelha que dá cartões maiores), tudo centrado
         // ============================================================
         private void PosicionarPassoGrafismo()
         {
@@ -92,13 +92,17 @@ namespace LencoDosNamorados
             const int espaco = 24;
             int n = _cartoesGrafismo.Length;
 
-            // Até 3 opções: 1 fila (lado a lado); mais do que isso: 2 filas
-            int filas = n <= 3 ? 1 : 2;
-            int colunas = Math.Max(1, (n + filas - 1) / filas);
-
-            // O maior cartão quadrado que cabe na grelha
-            int lado = Math.Min((area.Width - (colunas - 1) * espaco) / colunas,
-                                (area.Height - altTitulo - filas * espaco) / filas);
+            // Experimenta todas as grelhas possíveis (1 coluna, 2 colunas, ...) e fica com a que
+            // dá os cartões MAIORES. Em pé (ecrã alto) costuma dar 2 colunas x 4 filas;
+            // deitado (ecrã largo), 4 colunas x 2 filas.
+            int colunas = 1, filas = n, lado = 0;
+            for (int c = 1; c <= Math.Max(1, n); c++)
+            {
+                int f = (n + c - 1) / c;
+                int l = Math.Min((area.Width - (c - 1) * espaco) / c,
+                                 (area.Height - altTitulo - f * espaco) / f);
+                if (l > lado) { lado = l; colunas = c; filas = f; }
+            }
             lado = Math.Max(80, lado);
 
             int largBloco = colunas * lado + (colunas - 1) * espaco;

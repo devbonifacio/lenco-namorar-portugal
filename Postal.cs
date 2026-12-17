@@ -45,6 +45,9 @@ namespace LencoDosNamorados
         // ---------- Passo 3: frase ----------
         public string Frase { get; set; } = "";
 
+        // Autor da frase escolhida (só aparece no botão de escolha; no lenço vai apenas a frase)
+        public string Autor { get; set; } = "";
+
         // Número da frase escolhida (-1 = nenhuma ainda).
         // Serve para traduzir a frase se o visitante mudar de idioma.
         public int FraseIndice { get; set; } = -1;
